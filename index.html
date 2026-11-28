@@ -41,9 +41,9 @@ h2:first-child{margin-top:4px}
 .hero .num{display:inline-block;background:var(--tur);color:#1b1512;font-weight:800;font-size:13px;padding:2px 8px;border-radius:999px}
 .hero h3{font-size:24px;line-height:1.1;margin:8px 0 4px;letter-spacing:-.02em}
 .plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:end}
-.plate{text-align:center}
+.plate{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .plate svg{width:100%;height:auto;display:block}
-.plate b{display:block;font-size:15px;margin-top:4px}
+.plate b{display:block;font-size:15px}
 .plate span{display:block;font-size:13px;color:var(--soft);line-height:1.35}
 .mini{display:flex;gap:12px;align-items:center;background:var(--tur2);border-radius:14px;padding:12px 14px;margin-top:12px}
 .mini .d{font-weight:800;font-size:13px;background:var(--bg);border-radius:10px;padding:6px 8px;white-space:nowrap}
@@ -133,8 +133,18 @@ td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
 .tipbox[open] .ar{transform:rotate(90deg)}
 .tipbox summary:focus-visible{outline:3px solid var(--tur);outline-offset:2px;border-radius:10px}
 .tipbox .tips{margin:0 0 12px;padding-left:20px}
+.cook{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.cook .when{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cook .when b{font-size:14px;color:var(--red2)}
+.cook .when span{font-size:13px;color:var(--soft);white-space:nowrap}
+.cook h3{font-size:22px;line-height:1.15;margin:6px 0 2px;letter-spacing:-.02em}
+.cook h4{font-size:15px;margin:14px 0 4px}
+.cook ol{margin:0;padding-left:22px}
+.cook ol li{margin:8px 0;line-height:1.45}
+.cook ol li::marker{font-weight:800;color:var(--red2)}
+.cook .split{font-size:14px;background:var(--tur2);border-radius:10px;padding:8px 10px;margin-top:12px;line-height:1.4}
 .tips li{margin:8px 0;line-height:1.4}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tab{background:none;border:0;color:var(--soft);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--red2)}
@@ -155,10 +165,12 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px so
   <section class="view" id="v-today"></section>
   <section class="view week" id="v-week"></section>
   <section class="view" id="v-shop"></section>
+  <section class="view" id="v-cook"></section>
  </main>
  <nav>
   <button class="tab" data-v="today" aria-label="Today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</button>
   <button class="tab" data-v="week" aria-label="Week"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Week</button>
+<button class="tab" data-v="cook" aria-label="Cooking"><svg viewBox="0 0 24 24"><ellipse cx="9" cy="7.5" rx="4" ry="5" transform="rotate(-45 9 7.5)"/><path d="M11.8 10.3 20 18.5a1.4 1.4 0 0 1-2 2l-8.2-8.2"/></svg>Cooking</button>
   <button class="tab" data-v="shop" aria-label="Shopping list"><svg viewBox="0 0 24 24"><path d="M4 6h2l2 10h10l2-7H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Shop</button>
  </nav>
  <div class="toast" id="toast"></div>
@@ -346,8 +358,8 @@ function today(){
  const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon),m=days[di],P=portions(m),L=isLocked(mon);
  const l=di===0?planOf(mon-7*864e5)[6]:days[di-1];
  $("#v-today").innerHTML=(before?`<div class="start">Your rotation starts <b>Monday ${fmtD(ANCHOR)}</b>. Here's the first dinner. The Shop tab has this week's list.</div>`:"")+`<div class="hero"><span class="num">#${m.n}</span><h3>${esc(m.t)}</h3><div class="lbl">${esc(m.x)} · with ${esc(P.side.toLowerCase())}</div>
- <div class="plates"><div class="plate">${plate(COL[m.pr],1)}<b>His plate</b><span>${esc(P.p)}<br>${esc(P.c)}</span></div>
- <div class="plate">${plate(COL[m.pr],0)}<b>Her plate</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div></div>
+ <div class="plates"><div class="plate"><b>His plate</b><span>${esc(P.p)}<br>${esc(P.c)}</span></div>
+ <div class="plate"><b>Her plate</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div></div>
  <div class="row"><button class="btn pri" id="seeIng">Ingredients</button>${L||!ADMIN?"":`<button class="btn" data-change="${mon}|${di}">Change dinner</button>`}<button class="btn" data-go="shop">Shopping list</button></div>
  <ul class="ing" id="ingT" hidden>${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul></div>`+
  (before?"":`<div class="mini"><span class="d">Lunch</span><p><b>${esc(l.t)}</b><br><span class="lbl">Leftovers from ${DAYL[(di+6)%7]}'s dinner</span></p></div>`)+
@@ -355,6 +367,46 @@ function today(){
  <h2>Coming up</h2>${[1,2].map(k=>{const j=di+k,z=j>6?planOf(mon+7*864e5)[j-7]:days[j];return `<div class="mini" style="background:var(--card)"><span class="d">${DAYS[j%7]}</span><p><b>${esc(z.t)}</b><br><span class="lbl">${esc(CARB[z.k][2])}</span></p></div>`}).join("")}`;
  $("#seeIng").onclick=e=>{const u=$("#ingT");u.hidden=!u.hidden;e.target.textContent=u.hidden?"Ingredients":"Hide ingredients"};
 }
+const STEPS={
+"006":{m:40,s:["Mix the miso, mirin, honey, soy and grated ginger into a glaze.","Put the rice on to cook.","Pat the chicken dry. Fry skin-side down in a dry pan on medium for 10-12 min until the skin is crisp, then flip and cook 5 min more.","Brush the glaze over the chicken, add a splash of water and let it bubble 2-3 min until sticky. Rest 5 min.","Halve the bok choy and char cut-side down in a hot pan with a little oil, 2-3 min. Sprinkle with sesame seeds.","Slice the chicken and spoon the pan juices over the top."]},
+"063":{m:50,s:["Brown the lamb in batches in a hot pan with oil. Set aside.","Soften the sliced onions 5 min, then add grated ginger, cinnamon, cumin and turmeric for 1 min.","Return the lamb with the stock, chopped apricots and drained chickpeas. Cover and simmer gently 30-35 min until tender.","Pour boiling water or stock over the couscous, cover 5 min, then fluff with a fork.","Toast the almonds in a dry pan and scatter over the tagine."]},
+"096":{m:35,s:["Put the rice on to cook.","Fry the mustard seeds in oil until they pop, then add onion if using, garlic, ginger and sliced green chilli for 2 min.","Add the turmeric and chopped tomatoes and cook 5 min until soft.","Pour in the coconut milk and simmer 5 min. Season with salt.","Add the fish in large chunks and poach gently 6-8 min until just flaking. Don't stir hard or the fish will break up."]},
+"018":{m:45,s:["Rub the chicken with smoked paprika, cumin, salt and oil.","Brown the chicken in a hot pan, 3-4 min a side. Set aside.","Fry the garlic 1 min, then add the crushed tomatoes, sliced roasted peppers and drained chickpeas.","Nestle the chicken back in, cover and simmer 20 min until cooked through.","Cook the rice while it simmers. Serve with a spoon of aioli on top."]},
+"045":{m:50,s:["Brown the lamb mince well in a large pan, breaking it up. Drain off excess fat.","Add the diced onion, garlic and chopped rosemary and cook 5 min.","Pour in the red wine (or stock) and let it reduce by half, then add the crushed tomatoes.","Simmer 25-30 min, stirring now and then, until rich and thick. Season.","Cook the pappardelle, toss through the ragu and top with ricotta and grated Parmesan."]},
+"083":{m:30,s:["Heat the oven to 200°C. Mix the harissa with honey and a pinch of salt.","Put the salmon skin-side down on a lined tray and spread the harissa on top. Roast 12-14 min.","Pour hot stock over the couscous with the lemon zest, cover 5 min, then fluff.","Blitz or finely chop the coriander and mint with olive oil and lemon juice for the herb oil.","Serve the salmon on the couscous with the herb oil drizzled over."]},
+"034":{m:35,s:["Mix the gochujang, honey, soy and rice vinegar into a glaze.","Put the rice on to cook.","Fry the chicken in oil 5-6 min a side until cooked through, then add the glaze and toss until sticky.","Wilt the spinach in a hot pan 1 min, then dress with sesame oil and a pinch of salt.","Fry two eggs for dinner. Boil the lunch eggs for 7 min, then cool in cold water."]},
+"032":{m:45,s:["Rub the chicken with ras el hanout, salt and oil.","Pan-fry 6-7 min a side until golden and cooked through. Rest.","Make the jus: add chopped apricots and a cup of stock to the pan, scraping up the bits, and simmer 5 min until syrupy.","Warm the rest of the stock with the saffron, pour over the couscous, cover 5 min, then fluff.","Top with toasted almonds and chopped coriander."]},
+"051":{m:40,s:["Mix the lamb mince with grated onion, garlic, cumin, allspice, chopped mint and salt. Roll into walnut-sized balls.","Brown the meatballs in batches in oil.","Warm the passata with the saffron, add the meatballs, cover and simmer 15 min.","Cook the rice while it simmers.","Stir toasted pine nuts and a little chopped mint into the yoghurt and spoon over to serve."]},
+"124":{m:40,s:["Fry the sliced onions in oil until golden, 8 min.","Add the garlic, ginger, chopped chilli, cumin and coriander for 1 min, then the chopped tomatoes and vinegar. Cook 10 min until jammy.","Cook the rice with half the coconut milk in place of some water.","Add the prawns and the rest of the coconut milk to the curry and simmer 3-4 min until the prawns turn pink.","Season with salt and a pinch of sugar to balance the sourness."]},
+"039":{m:30,s:["Season the chicken and pan-fry 5-6 min a side until golden. Set aside.","Fry the garlic and chopped sun-dried tomatoes (with a little of their oil) for 1 min.","Add the stock and cream and simmer 3 min, then stir in the Parmesan and chilli flakes.","Return the chicken to the sauce and simmer 5 min until cooked through.","Cook the fettuccine, toss with some of the sauce, and top with torn basil."]},
+"053":{m:45,s:["Boil the peeled potatoes in salted water 15-20 min until soft.","Mix the soy, mirin, honey and crushed garlic into a glaze.","Sear the lamb chops in a hot pan 3-4 min a side, then add the glaze and let it bubble until sticky.","Mash the potatoes with butter, the miso and a splash of the cooking water.","Scatter sliced spring onions over the chops and mash."]},
+"105":{m:35,s:["Heat the oven to 200°C. Halve the baby potatoes and roast with oil and salt for 30 min.","Mix the crème fraîche with Dijon, tarragon and lemon zest.","Lay the salmon in a baking dish and spread the crème fraîche mix over it.","Top with panko mixed with grated Parmesan and a little oil.","Bake 12-15 min until the crust is golden and the salmon is just cooked."]},
+"021":{m:50,s:["Season the chicken and brown well in oil. Set aside.","Fry the garlic, rosemary and chopped anchovies 1 min until the anchovies melt.","Pour in the white wine and let it bubble 2 min, then add the stock, olives and capers.","Return the chicken, cover and simmer 25-30 min until tender.","Cook the rice and serve with the pan sauce."]},
+"024":{m:30,s:["Melt the brown sugar in a pan with a splash of water until it turns deep amber.","Carefully add the fish sauce, dark soy, garlic, ginger and lots of cracked pepper.","Add the chicken in pieces and simmer 15-20 min, turning, until glossy and cooked through.","Cook the rice.","Steam the gai lan 3-4 min and drizzle with a little of the sauce."]},
+"058":{m:55,s:["Boil the potatoes until soft, then mash with butter, cream and salt.","Brown the lamb mince, then add the diced onion and carrot and cook 5 min.","Stir in the tomato paste, then the red wine (or stock), and simmer 10 min.","Add the peas and season. Spoon into a baking dish.","Spread the mash on top, sprinkle with cheese and bake at 200°C for 20 min until golden."]},
+"079":{m:30,s:["Put the rice on to cook.","Fry the curry paste in a little coconut cream for 2 min until fragrant.","Add the rest of the coconut cream, fish sauce, brown sugar and torn lime leaves. Simmer 5 min.","Add the trimmed green beans for 3 min, then the snapper in chunks for 5-6 min until just cooked.","Stir in the Thai basil leaves at the end."]},
+"028":{m:45,s:["Rub the chicken with za'atar, sumac, salt and oil.","Char the whole eggplants over a gas flame or under a hot grill, turning, 15-20 min until collapsed. Scoop out the flesh.","Roast or pan-fry the chicken 6-7 min a side until cooked through.","Mix the tahini with lemon juice, crushed garlic and water until it drizzles.","Make the couscous, then serve with the eggplant, chicken, tahini sauce and parsley."]},
+"056":{m:35,s:["Mix half the yoghurt with the tandoori paste, grated ginger and garlic. Coat the cutlets and marinate at least 15 min.","Put the rice on to cook.","Grate the cucumber, squeeze out the water and mix with the rest of the yoghurt, chopped mint, salt and a squeeze of lemon for the raita.","Cook the cutlets in a very hot pan or under the grill 3-4 min a side until charred.","Serve with the rice, raita and mango chutney."]},
+"074":{m:30,s:["Mix the soy, mirin, honey and grated ginger for the teriyaki.","Pan-fry the salmon skin-side down 5 min, flip, then add the teriyaki and let it bubble 2 min.","Cook the soba 4-5 min and rinse under cold water.","Cook the edamame 3 min.","Toss the noodles and edamame with sesame oil and sesame seeds, then top with the salmon."]},
+"009":{m:55,s:["Season the chicken and brown well, skin-side down first. Set aside.","Fry the sliced fennel and garlic 5 min.","Add the wine, stock and saffron, return the chicken, cover and simmer 30-35 min.","Boil the potatoes until soft, then crush lightly with olive oil and salt.","Uncover the chicken for the last 10 min so the sauce reduces to a glaze."]},
+"036":{m:35,s:["Rub the chicken with lemongrass paste, turmeric, fish sauce and garlic.","Put the rice on to cook.","Pan-fry the chicken 5-6 min a side until cooked through.","Char the pineapple slices in a hot pan, then dice with chilli and mint for the salsa.","Steam or blanch the broccoli 3-4 min and serve everything together."]},
+"049":{m:45,s:["Mix the harissa with honey and coat the lamb rump.","Sear the lamb fat-side down 5 min, then all over, and roast at 200°C for 12-15 min. Rest 10 min.","Toast the pearl couscous in a little oil, then simmer in the stock 8-10 min until tender.","Cook the sliced courgettes in a hot pan until charred.","Slice the lamb and serve over the couscous with crumbled feta and mint oil (mint blitzed with olive oil)."]},
+"095":{m:35,s:["Boil the baby potatoes 15 min.","Soften the diced shallots and carrots in butter 5 min, then add the drained lentils and warm through.","Whisk the Dijon, red wine vinegar, olive oil and parsley into a dressing and stir half through the lentils.","Pan-fry the salmon skin-side down 5 min until crisp, flip, then cook 2-3 min more.","Serve the salmon on the lentils and potatoes with the rest of the dressing."]},
+"005":{m:35,s:["Boil the baby potatoes 15 min.","Season the chicken and pan-fry 5-6 min a side. Set aside.","Soften the sliced shallots in butter, then add the white wine and reduce by half.","Stir in the cream, Dijon and tarragon and simmer 3 min. Return the chicken for 5 min.","Blister the cherry tomatoes in a hot pan and scatter over to serve."]},
+"050":{m:25,s:["Slice the lamb thinly and toss with soy, Shaoxing and a pinch of salt.","Put the rice on to cook.","Blister the green beans in a very hot wok with a little oil, 4-5 min. Set aside.","Toast the cumin seeds and Sichuan pepper in the wok 30 sec, then stir-fry the lamb on high 2-3 min.","Toss the beans back in and serve."]},
+"132":{m:30,s:["Put the rice on to cook.","Fry the garlic, smoked paprika and tomato paste in olive oil 1 min.","Add the drained chickpeas and a splash of water and cook 5 min until slightly crispy.","Add the prawns and cook 3-4 min until pink.","Chop the parsley and capers with olive oil and lemon for a quick salsa verde and spoon over."]},
+"026":{m:35,s:["Blitz the chillies, smoked paprika, garlic, lemon juice, oregano and oil into a peri-peri marinade. Coat the chicken.","Put the rice on to cook.","Grill or pan-fry the chicken 4-5 min a side until charred and cooked through.","Char the corn cobs in a hot pan or on the grill, then cut off the kernels.","Mash the avocado with sour cream, lime or lemon and salt for the crema (make lunch's fresh)."]}
+};
+
+function cookCard(label,date,d){const P=portions(d),S=STEPS[d.n]||{m:0,s:[]};
+ return `<div class="cook"><div class="when"><b>${esc(label)}</b><span>${esc(date)}${S.m?" · about "+S.m+" min":""}</span></div><h3>${esc(d.t)}</h3><div class="lbl">${esc(d.x)} · with ${esc(P.side.toLowerCase())}</div>
+ <h4>You'll need</h4><ul class="ing">${d.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>
+ <h4>Method</h4><ol>${S.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+ <div class="split"><b>When it's done:</b> split into 6 equal portions. Him: ${esc(P.p)} with ${esc(P.c)} for dinner, and the same boxed for lunch. Her: ${esc(P.q)} with ${esc(P.e)}, twice.</div></div>`}
+function cook(){const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon);
+ const tDate=before?new Date(ANCHOR):new Date(todayUTC),dt=t=>new Date(t).toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"});
+ const tm=di===6?planOf(mon+7*864e5)[0]:days[di+1];
+ $("#v-cook").innerHTML=cookCard(before?"First dinner":"Tonight",dt(+tDate),days[di])+cookCard("Tomorrow",dt(+tDate+864e5),tm)+`<p class="note">Methods are simple home versions written for this plan. Your recipe list gives ingredients only.</p>`}
 const seg=(which,v)=>`<div class="seg" role="tablist"><button data-seg="${which}" data-w="this" class="${v==="this"?"on":""}">This week</button><button data-seg="${which}" data-w="next" class="${v==="next"?"on":""}">Next week</button></div>`;
 let weekSel=(!before&&ti===6)?"next":"this";const openDays={};let TIPS=false;try{TIPS=localStorage.getItem("mp-tips")==="1"}catch(e){}
 function week(){const WK=weekSel==="this"?THIS:NEXT,days=planOf(WK.mon),L=isLocked(WK.mon),isThis=weekSel==="this"&&!before;
@@ -391,13 +443,13 @@ document.addEventListener("click",e=>{
  const sf=e.target.closest("[data-shuffle]");if(sf&&ADMIN)return shuffleWeek(+sf.dataset.shuffle);
  const rs=e.target.closest("[data-reset]");if(rs&&ADMIN){const mo=+rs.dataset.reset;setPlan(mo,W[wIdx(mo)].map(d=>d.n),false);return toast("Back to the suggested menu")}
  const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go}});
-const names={today:"Tonight",week:"The week",shop:"Shopping list"};let VIEW="today";
+const names={today:"Tonight",week:"The week",cook:"Cooking",shop:"Shopping list"};let VIEW="today";
 const headWeek=()=>VIEW==="today"?(before?THIS:(curMon===THIS.mon?THIS:weekOf(curMon))):(weekSel==="this"?THIS:NEXT);
 function head(){const v=VIEW,m=planOf(before?ANCHOR:curMon)[before?0:ti];
  const HW=headWeek(),L=isLocked(HW.mon),b=$("#lockBtn");b.hidden=!ADMIN&&!L;b.disabled=!ADMIN;b.className="lk"+(L?" on":"");b.innerHTML=L?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>';b.setAttribute("aria-label",!ADMIN?"Locked in":L?"Locked in. Tap to unlock":"Lock in this week");b.title=!ADMIN?"Locked in":L?"Locked in · tap to unlock":"Lock in this week";
  $("#ttl").textContent=v==="today"?m.t:names[v];$("#date").textContent=v==="today"?(before?"Starts Monday "+fmtD(ANCHOR):now.toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long"})+" · dinner"):"2 people · dinner + next-day lunch"}
 function go(v){if(!names[v])v="today";VIEW=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.v===v));head();$("main").scrollTop=0}
-function renderAll(){today();week();shop();head()}
+function renderAll(){today();week();cook();shop();head()}
 renderAll();
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 $("#lockBtn").onclick=()=>{if(!ADMIN)return;const HW=headWeek();if(isLocked(HW.mon))return openAdmin(HW.mon,HW.label);if(RO)return toast("You can view but not change this plan");setPlan(HW.mon,planOf(HW.mon).map(d=>d.n),true);toast("Locked in: "+HW.label.replace("Week of ",""))};
@@ -425,7 +477,7 @@ function connect(F){
  if(!F){const sn=$("#syncNote");if(sn)sn.textContent="Not connected yet: fill in config.js. Ticks are saved on this phone only.";return}
  FBX=F;DB=F.db;let lastP="",lastT="";
  const sameP=()=>JSON.stringify(PL),sameT=()=>JSON.stringify(TK);
- DB.collection("plans").onSnapshot(s=>{const n={};s.docs.forEach(d=>{if(d.exists){const x=d.data();n[d.id]={d:Array.isArray(x.d)?x.d.slice():[],locked:!!x.locked}}});Object.keys(Qw).forEach(p=>{const q=Qw[p];if(p.startsWith("plans/")&&(q.busy||q.next)){const k=p.slice(6);if(PL[k])n[k]=PL[k]}});PL=n;persistLocal();const j=sameP();if(j!==lastP){lastP=j;today();week();shop();head()}},()=>{});
+ DB.collection("plans").onSnapshot(s=>{const n={};s.docs.forEach(d=>{if(d.exists){const x=d.data();n[d.id]={d:Array.isArray(x.d)?x.d.slice():[],locked:!!x.locked}}});Object.keys(Qw).forEach(p=>{const q=Qw[p];if(p.startsWith("plans/")&&(q.busy||q.next)){const k=p.slice(6);if(PL[k])n[k]=PL[k]}});PL=n;persistLocal();const j=sameP();if(j!==lastP){lastP=j;today();week();cook();shop();head()}},()=>{});
  DB.collection("ticks").onSnapshot(s=>{if(!TW)return;const n={};s.docs.forEach(d=>{if(d.exists){const x=d.data();n[d.id]=Object.assign({},x.t||{})}});Object.keys(Qw).forEach(p=>{const q=Qw[p];if(p.startsWith("ticks/")&&(q.busy||q.next)){const k=p.slice(6);if(TK[k])n[k]=TK[k]}});TK=n;persistLocal();const j=sameT();if(j!==lastT){lastT=j;shop()}},()=>{});
  const sn=$("#syncNote");if(sn&&TW)sn.textContent="Ticks update live on every phone using this app.";
  F.onAuth(u=>{const was=ADMIN;ADMIN=!!(u&&u.email&&F.adminEmail&&u.email.toLowerCase()===String(F.adminEmail).toLowerCase());if(was!==ADMIN)renderAll();if(location.hash==="#admin"&&!ADMIN&&!u)openLogin()});
