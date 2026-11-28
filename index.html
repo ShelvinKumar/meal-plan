@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly Meal Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday kitchen tool, warm and quick to scan
+   IDEA a meal-prep card stuck on the fridge, chilli and turmeric colours
+   PICTURE tonight's dish as a big card with his and her plates drawn to scale (2:1)
+   COLOUR white ground, chilli red band, turmeric accent, near-black ink; night is charcoal
+   TYPE Archivo 800 titles + Archivo text
+   LAYOUT phone: header band, content, bottom tab bar. Wide screens: the same app inside a phone frame */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120f);--ink:light-dark(#1b1512,#f6efe9);--soft:light-dark(#6f625a,#b9aca3);--line:light-dark(#ece4de,#33291f);--card:light-dark(#fff7f0,#221a15);--red:#e0452a;--red2:light-dark(#c23a22,#ff6a4d);--tur:#ffb81c;--tur2:light-dark(#fff1cc,#3a2c0c);--green:light-dark(#2f7d3c,#7fd08d);--desk:light-dark(#f1e6dc,#0c0907)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{display:flex;flex-direction:column;height:100%;background:var(--bg);position:relative;overflow:hidden}
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 16px}
+.top{position:relative;padding-right:76px}
+.top small{display:block;font-size:14px;opacity:.85}
+.lk{position:absolute;right:16px;bottom:14px;width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lk.on{background:#fff;color:var(--red);border-color:#fff}
+.lk:active{transform:scale(.95)}
+.lk:disabled{cursor:default;opacity:1}
+.lk[hidden]{display:none}
+.lk:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+.top h1{margin:2px 0 0;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+main{flex:1;overflow-y:auto;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+.view{display:none}.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+h2{font-size:20px;line-height:1.15;margin:22px 0 10px;letter-spacing:-.01em}
+h2:first-child{margin-top:4px}
+.lbl{font-size:14px;color:var(--soft);font-weight:500}
+.hero{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.hero .num{display:inline-block;background:var(--tur);color:#1b1512;font-weight:800;font-size:13px;padding:2px 8px;border-radius:999px}
+.hero h3{font-size:24px;line-height:1.1;margin:8px 0 4px;letter-spacing:-.02em}
+.plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:end}
+.plate{text-align:center}
+.plate svg{width:100%;height:auto;display:block}
+.plate b{display:block;font-size:15px;margin-top:4px}
+.plate span{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.mini{display:flex;gap:12px;align-items:center;background:var(--tur2);border-radius:14px;padding:12px 14px;margin-top:12px}
+.mini .d{font-weight:800;font-size:13px;background:var(--bg);border-radius:10px;padding:6px 8px;white-space:nowrap}
+.mini p{margin:0;font-size:15px;line-height:1.3}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.tab:focus-visible,summary:focus-visible,.chk:focus-within{outline:3px solid var(--tur);outline-offset:2px}
+ul.ing{margin:10px 0 0;padding-left:20px;font-size:15px}
+ul.ing li{margin:3px 0}
+.week details{border-bottom:1px solid var(--line)}
+.week summary{list-style:none;display:grid;grid-template-columns:52px minmax(0,1fr) 20px;gap:10px;align-items:center;padding:12px 0;cursor:pointer;min-height:56px}
+.week summary::-webkit-details-marker{display:none}
+.week .day{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.week .day.today{color:var(--red2)}
+.week .nm{font-weight:600;line-height:1.25}
+.week .sd{font-size:13px;color:var(--soft)}
+.week .ar{transition:transform .2s;color:var(--soft)}
+.week details[open] .ar{transform:rotate(90deg)}
+.week .body{padding:0 0 14px 62px}
+.portions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:4px}
+.portions div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}
+.portions b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.prog{position:sticky;top:-16px;background:var(--bg);padding:6px 0 10px;z-index:2}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.grp h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp h2 small{font-size:13px;color:var(--soft);font-weight:500;white-space:nowrap}
+.chk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);min-height:52px;cursor:pointer;border-radius:8px}
+.chk input{appearance:none;width:24px;height:24px;border:2px solid var(--soft);border-radius:7px;margin:0;display:grid;place-content:center;background:var(--bg)}
+.chk input:checked{background:var(--green);border-color:var(--green)}
+.chk input:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk .it{line-height:1.3}
+.chk .it small{display:block;font-size:13px;color:var(--soft)}
+.chk .sp{display:block;font-size:13px;color:var(--red2);font-weight:600;margin-top:2px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 8px}
+.sum div{background:var(--tur2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}
+.sum b{display:block;font-size:15px}
+.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px;margin:0 0 12px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:14px}
+.seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wk{font-size:13px;color:var(--soft);margin:-4px 0 10px}
+.start{background:var(--tur2);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.lockbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.35}
+.lockbar.on{background:light-dark(#e5f4e4,#163a1d)}.lockbar.off{background:var(--tur2)}
+.lockbar b{display:block;font-size:15px}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sync{font-size:13px;color:var(--soft);margin-top:6px}
+.chg{margin-top:10px}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10;align-items:flex-end}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-height:85%;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.sheet .x{float:right;min-height:40px}
+.pick{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;color:var(--ink);min-height:56px}
+.pick .pn{font-size:13px;font-weight:800;background:var(--tur);color:#1b1512;border-radius:8px;padding:4px 0;text-align:center}
+.pick small{display:block;color:var(--soft);font-size:13px}
+.pick.cur{background:var(--tur2);border-radius:10px}
+.pick:disabled{opacity:.45}
+.field{display:block;margin:12px 0 0;font-weight:600;font-size:14px}
+.field input{display:block;width:100%;margin-top:6px;min-height:46px;font:16px Archivo,system-ui,sans-serif;padding:0 12px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);color:var(--ink)}
+.err{color:var(--red2);font-size:14px;min-height:20px;margin-top:8px}
+.cost{background:var(--ink);color:var(--bg);border-radius:16px;padding:14px;margin:0 0 12px}
+.cost .tt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.cost .tt div{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.cost .tt div.on{background:var(--tur);color:#1b1512}
+.cost .tt button{all:unset;cursor:pointer;display:block}
+.cost .big{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.cost small{display:block;font-size:13px;opacity:.85;line-height:1.35}
+.cost p{margin:8px 0 0;font-size:13px;opacity:.85;line-height:1.35}
+.chk .pr{display:block;font-size:13px;color:var(--soft);font-weight:500;margin-top:2px}
+.find{font-size:13px;color:var(--red2);font-weight:600;text-decoration:none;white-space:nowrap}
+.chk .q{font-size:14px;font-weight:600;white-space:nowrap;text-align:right}
+.chk.done .it,.chk.done .q{opacity:.45;text-decoration:line-through}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
+.tipbox{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card)}
+.tipbox summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:18px;font-weight:700;cursor:pointer}
+.tipbox summary::-webkit-details-marker{display:none}
+.tipbox .ar{color:var(--soft);transition:transform .2s}
+.tipbox[open] .ar{transform:rotate(90deg)}
+.tipbox summary:focus-visible{outline:3px solid var(--tur);outline-offset:2px;border-radius:10px}
+.tipbox .tips{margin:0 0 12px;padding-left:20px}
+.tips li{margin:8px 0;line-height:1.4}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tab{background:none;border:0;color:var(--soft);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--red2)}
+.toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.on{opacity:1}
+@media(min-width:620px){
+ body{background:var(--desk);display:grid;place-items:center;padding:24px;height:auto;min-height:100%}
+ .app{width:390px;height:min(844px,calc(100vh - 48px));border-radius:46px;border:12px solid #111;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+ .app::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#111;border-radius:20px;z-index:5}
+ .top{padding-top:50px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><small id="date">This week</small><h1 id="ttl">Tonight</h1><button class="lk" id="lockBtn" type="button" aria-label="Lock in week"></button></header>
+ <main>
+  <section class="view" id="v-today"></section>
+  <section class="view week" id="v-week"></section>
+  <section class="view" id="v-shop"></section>
+ </main>
+ <nav>
+  <button class="tab" data-v="today" aria-label="Today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Today</button>
+  <button class="tab" data-v="week" aria-label="Week"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Week</button>
+  <button class="tab" data-v="shop" aria-label="Shopping list"><svg viewBox="0 0 24 24"><path d="M4 6h2l2 10h10l2-7H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Shop</button>
+ </nav>
+ <div class="toast" id="toast"></div>
+ <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="config.js"></script>
+<script type="module">
+const C=window.MEAL_CONFIG||{},F=C.firebase||{};
+if(!F.apiKey||/PASTE/i.test(F.apiKey)){window.FB=null;window.dispatchEvent(new CustomEvent("fb-ready",{detail:null}))}
+else{try{
+ const V="10.12.2",B="https://www.gstatic.com/firebasejs/"+V+"/";
+ const [A,S,U]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
+ const app=A.initializeApp(F),db=S.getFirestore(app),auth=U.getAuth(app);
+ const mapErr=e=>({code:e&&e.code==="permission-denied"?"invalid_argument":e&&e.code==="unavailable"?"unavailable":"other",message:e&&e.message});
+ window.FB={adminEmail:C.adminEmail,
+  db:{doc:p=>({set:d=>S.setDoc(S.doc(db,p),d).catch(e=>{throw mapErr(e)})}),
+      collection:n=>({onSnapshot:(cb,er)=>S.onSnapshot(S.collection(db,n),s=>cb({docs:s.docs.map(x=>({id:x.id,exists:true,data:()=>x.data()}))}),er)})},
+  signIn:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),signOut:()=>U.signOut(auth),onAuth:cb=>U.onAuthStateChanged(auth,cb)};
+}catch(e){console.error(e);window.FB=null}
+window.dispatchEvent(new CustomEvent("fb-ready",{detail:window.FB}))}
+</script>
+<script>
+{
+const W=[
+[
+ {n:"006",t:"Miso-Glazed Chicken Thighs",x:"Charred bok choy, sesame jus",k:"rice",pr:"m",i:[["M","Chicken thighs, skin-on (boneless if available)",750,"g","Chicken"],["W","White miso paste",3,"tbsp"],["W","Mirin",2,"tbsp"],["P","Honey",2,"tbsp"],["P","Soy sauce",2,"tbsp"],["V","Bok choy",4,"head"],["W","Sesame seeds",1,"tbsp"],["V","Fresh ginger",20,"g"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"063",t:"Spiced Lamb & Apricot Tagine",x:"Skillet tagine with almonds",k:"cous",pr:"m",i:[["M","Diced lamb leg",750,"g","Lamb"],["V","Brown onions",2,""],["V","Fresh ginger",20,"g"],["P","Ground cinnamon",1,"tsp"],["P","Ground cumin",2,"tsp"],["P","Ground turmeric",1,"tsp"],["N","Dried apricots",100,"g"],["C","Chickpeas",1,"can"],["C","Vegetable stock",500,"ml"],["N","Almonds",40,"g"],["G","Couscous",300,"g","s"]]},
+ {n:"096",t:"Turmeric & Coconut Fish Moilee",x:"Kerala-style fish stew",k:"rice",pr:"f",i:[["M","Firm white fish fillets (tarakihi, snapper or hoki)",700,"g","White fish"],["C","Coconut milk",1,"can"],["P","Ground turmeric",1,"tsp"],["V","Fresh ginger",20,"g"],["V","Garlic",4,"clove"],["V","Green chillies",2,""],["P","Mustard seeds",1,"tsp"],["V","Tomatoes",3,""],["G","Jasmine rice",300,"g","s"]]},
+ {n:"018",t:"Smoked Paprika Chicken",x:"Spiced chickpeas and aioli",k:"rice",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["C","Chickpeas",1,"can"],["P","Smoked paprika",2,"tsp"],["P","Ground cumin",1,"tsp"],["V","Garlic",4,"clove"],["C","Crushed tomatoes",1,"can"],["C","Roasted red peppers",1,"jar"],["C","Garlic aioli",4,"tbsp"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"045",t:"Lamb Mince Ragu, Pappardelle",x:"Whipped ricotta on top",k:"pasta",pr:"m",i:[["M","Lamb mince",750,"g","Lamb"],["V","Brown onions",1,""],["V","Garlic",4,"clove"],["V","Rosemary",1,"pack"],["P","Red wine (or extra stock)",200,"ml"],["C","Crushed tomatoes",2,"can"],["G","Pappardelle",300,"g","s"],["D","Ricotta",200,"g"],["D","Parmesan",40,"g"]]},
+ {n:"083",t:"Harissa-Roasted Salmon",x:"Lemon couscous and herb oil",k:"cous",pr:"f",i:[["M","Salmon fillets, skin-on",700,"g","Salmon"],["W","Rose harissa paste",2,"tbsp"],["P","Honey",1,"tbsp"],["G","Couscous",300,"g","s"],["C","Vegetable stock",400,"ml"],["V","Lemons",1,""],["V","Coriander",1,"bunch"],["V","Mint",1,"bunch"],["P","Olive oil",0,""]]},
+ {n:"034",t:"Gochujang & Honey Chicken",x:"Sesame spinach and egg",k:"rice",pr:"m",egg:1,i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["W","Gochujang paste",3,"tbsp"],["P","Honey",2,"tbsp"],["P","Soy sauce",2,"tbsp"],["W","Rice vinegar",1,"tbsp"],["V","Baby spinach",300,"g"],["W","Sesame oil",2,"tsp"],["D","Eggs",4,""],["G","Jasmine rice",300,"g","s"]]}
+],[
+ {n:"032",t:"Ras el Hanout Chicken",x:"Saffron couscous and apricot jus",k:"cous",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["W","Ras el hanout",2,"tbsp"],["G","Couscous",300,"g","s"],["C","Chicken stock",500,"ml"],["P","Saffron",1,"pinch"],["N","Dried apricots",100,"g"],["N","Almonds",40,"g"],["V","Coriander",1,"bunch"]]},
+ {n:"051",t:"Lamb Kofta Meatballs",x:"Saffron tomato sauce, pine nut yoghurt",k:"rice",pr:"m",i:[["M","Lamb mince",750,"g","Lamb"],["V","Brown onions",1,""],["V","Garlic",4,"clove"],["P","Ground cumin",2,"tsp"],["P","Ground allspice",1,"tsp"],["V","Mint",1,"bunch"],["C","Passata",700,"ml"],["P","Saffron",1,"pinch"],["D","Greek yoghurt",250,"g"],["N","Pine nuts",40,"g"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"124",t:"Goan Prawn Curry",x:"Tangy tamarind-style curry, coconut rice",k:"rice",pr:"f",i:[["M","Raw prawns",700,"g","Prawns"],["V","Brown onions",2,""],["V","Tomatoes",3,""],["V","Fresh ginger",20,"g"],["V","Garlic",4,"clove"],["P","White wine vinegar",2,"tbsp"],["P","Ground cumin",1,"tsp"],["P","Ground coriander",2,"tsp"],["V","Red chillies",2,""],["C","Coconut milk",1,"can"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"039",t:"Creamy Sun-Dried Tomato Chicken",x:"Marry-me style, basil and Parmesan",k:"pasta",pr:"m",i:[["M","Chicken breasts",750,"g","Chicken"],["C","Sun-dried tomatoes in oil",1,"jar"],["V","Garlic",4,"clove"],["D","Cream",300,"ml"],["C","Chicken stock",250,"ml"],["D","Parmesan",50,"g"],["V","Basil",1,"bunch"],["P","Chilli flakes",0,""],["G","Fettuccine",300,"g","s"]]},
+ {n:"053",t:"Soy-Glazed Lamb Chops",x:"Miso mash and spring onions",k:"pot",pr:"m",chops:1,i:[["M","Lamb loin chops (about 12)",1100,"g","Lamb"],["P","Soy sauce",3,"tbsp"],["W","Mirin",2,"tbsp"],["P","Honey",2,"tbsp"],["V","Garlic",4,"clove"],["V","Agria potatoes",1000,"g","s"],["W","White miso paste",2,"tbsp"],["D","Butter",50,"g"],["V","Spring onions",1,"bunch"]]},
+ {n:"105",t:"Baked Salmon, Tarragon Crème Fraîche",x:"Panko and Parmesan gratin",k:"pot",pr:"f",i:[["M","Salmon fillets, skin-on",700,"g","Salmon"],["D","Crème fraîche",250,"g"],["P","Dijon mustard",1,"tbsp"],["P","Dried tarragon",1,"tsp"],["G","Panko breadcrumbs",60,"g"],["D","Parmesan",40,"g"],["V","Lemons",1,""],["V","Baby potatoes",1000,"g","s"]]},
+ {n:"021",t:"Chicken Cacciatore Bianco",x:"White wine, green olives and rosemary",k:"rice",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["P","Dry white wine",250,"ml"],["C","Pitted green olives",1,"jar"],["C","Capers",1,"jar"],["V","Garlic",4,"clove"],["V","Rosemary",1,"pack"],["C","Anchovy fillets",1,"tin"],["C","Chicken stock",250,"ml"],["G","Jasmine rice",300,"g","s"]]}
+],[
+ {n:"024",t:"Black Pepper & Soy Caramel Chicken",x:"Vietnamese-style, steamed gai lan",k:"rice",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["P","Brown sugar",3,"tbsp"],["W","Fish sauce",2,"tbsp"],["W","Dark soy sauce",2,"tbsp"],["P","Cracked black pepper",1,"tbsp"],["V","Garlic",4,"clove"],["V","Fresh ginger",20,"g"],["V","Gai lan (Chinese broccoli)",2,"bunch"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"058",t:"Shepherd's Pie Parmentier",x:"Lamb ragu under a cheesy mash crust",k:"pot",pr:"m",i:[["M","Lamb mince",750,"g","Lamb"],["V","Brown onions",1,""],["V","Carrots",2,""],["F","Frozen peas",200,"g"],["C","Tomato paste",2,"tbsp"],["P","Red wine (or extra stock)",150,"ml"],["V","Agria potatoes",1000,"g","s"],["D","Butter",50,"g"],["D","Cream",100,"ml"],["D","Tasty or Gruyère cheese",100,"g"]]},
+ {n:"079",t:"Thai Green Curry Snapper",x:"Coconut curry, Thai basil",k:"rice",pr:"f",i:[["M","Snapper fillets",700,"g","White fish"],["W","Green curry paste",3,"tbsp"],["C","Coconut cream",1,"can"],["W","Fish sauce",1,"tbsp"],["P","Brown sugar",1,"tbsp"],["W","Kaffir lime leaves",4,""],["V","Thai basil",1,"bunch"],["V","Green beans",250,"g"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"028",t:"Sumac & Za'atar Chicken",x:"Burnt eggplant and tahini",k:"cous",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["W","Za'atar",2,"tbsp"],["W","Sumac",1,"tsp"],["V","Eggplants",3,""],["W","Tahini",3,"tbsp"],["V","Lemons",1,""],["V","Garlic",2,"clove"],["V","Flat-leaf parsley",1,"bunch"],["G","Couscous",300,"g","s"],["P","Olive oil",0,""]]},
+ {n:"056",t:"Tandoori Lamb Cutlets",x:"Cucumber raita and mango chutney",k:"rice",pr:"m",chops:1,i:[["M","Lamb cutlets (about 12)",1100,"g","Lamb"],["D","Greek yoghurt",500,"g"],["W","Tandoori paste",3,"tbsp"],["V","Fresh ginger",20,"g"],["V","Garlic",4,"clove"],["V","Lemons",1,""],["V","Telegraph cucumber",1,""],["V","Mint",1,"bunch"],["W","Mango chutney",1,"jar"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"074",t:"Teriyaki-Glazed Salmon",x:"Sesame soba noodles and edamame",k:"soba",pr:"f",i:[["M","Salmon fillets, skin-on",700,"g","Salmon"],["P","Soy sauce",3,"tbsp"],["W","Mirin",2,"tbsp"],["P","Honey",2,"tbsp"],["V","Fresh ginger",20,"g"],["G","Soba noodles",300,"g","s"],["F","Frozen shelled edamame",300,"g"],["W","Sesame oil",2,"tsp"],["W","Sesame seeds",1,"tbsp"]]},
+ {n:"009",t:"Saffron & Fennel Braised Chicken",x:"Crushed Agria potatoes",k:"pot",pr:"m",i:[["M","Chicken thighs or drumsticks, bone-in",1100,"g","Chicken"],["V","Fennel bulbs",2,""],["P","Saffron",1,"pinch"],["V","Garlic",4,"clove"],["P","Dry white wine",200,"ml"],["C","Chicken stock",300,"ml"],["V","Agria potatoes",1000,"g","s"],["P","Olive oil",0,""]]}
+],[
+ {n:"036",t:"Lemongrass & Turmeric Chicken",x:"Charred pineapple salsa",k:"rice",pr:"m",i:[["M","Chicken thigh fillets, skinless",750,"g","Chicken"],["W","Lemongrass paste",2,"tbsp"],["P","Ground turmeric",1,"tsp"],["W","Fish sauce",2,"tbsp"],["V","Garlic",4,"clove"],["V","Fresh pineapple",1,""],["V","Red chillies",1,""],["V","Mint",1,"bunch"],["V","Broccoli",1,"head"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"049",t:"Harissa & Honey Lamb Rump",x:"Pearl couscous, feta and mint oil",k:"pearl",pr:"m",i:[["M","Lamb rump",750,"g","Lamb"],["W","Rose harissa paste",2,"tbsp"],["P","Honey",2,"tbsp"],["G","Pearl couscous",300,"g","s"],["C","Vegetable stock",500,"ml"],["V","Mint",1,"bunch"],["D","Feta",150,"g"],["V","Courgettes",2,""],["P","Olive oil",0,""]]},
+ {n:"095",t:"Pan-Roasted Salmon, Puy Lentils",x:"Mustard-herb vinaigrette",k:"lent",pr:"f",i:[["M","Salmon fillets, skin-on",700,"g","Salmon"],["C","Brown or French lentils",2,"can","s"],["V","Shallots",3,""],["V","Carrots",2,""],["P","Dijon mustard",2,"tbsp"],["P","Red wine vinegar",2,"tbsp"],["V","Flat-leaf parsley",1,"bunch"],["D","Butter",30,"g"],["V","Baby potatoes",500,"g","s"]]},
+ {n:"005",t:"Tarragon & Dijon Cream Chicken",x:"Blistered cherry tomatoes",k:"pot",pr:"m",i:[["M","Chicken breasts",750,"g","Chicken"],["P","Dijon mustard",2,"tbsp"],["D","Cream",300,"ml"],["P","Dried tarragon",2,"tsp"],["V","Shallots",3,""],["P","Dry white wine",150,"ml"],["V","Cherry tomatoes",250,"g"],["D","Butter",30,"g"],["V","Baby potatoes",1000,"g","s"]]},
+ {n:"050",t:"Sichuan Cumin Lamb",x:"Blistered green beans",k:"rice",pr:"m",i:[["M","Lamb backstrap",750,"g","Lamb"],["P","Cumin seeds",2,"tsp"],["W","Sichuan pepper",1,"tsp"],["P","Soy sauce",3,"tbsp"],["W","Shaoxing wine or dry sherry",2,"tbsp"],["V","Green beans",400,"g"],["G","Jasmine rice",300,"g","s"]]},
+ {n:"132",t:"Charred Prawn & Chickpea Skillet",x:"Smoky paprika, salsa verde",k:"rice",pr:"f",i:[["M","Raw prawns",700,"g","Prawns"],["C","Chickpeas",2,"can"],["P","Smoked paprika",2,"tsp"],["V","Garlic",4,"clove"],["C","Tomato paste",2,"tbsp"],["V","Flat-leaf parsley",1,"bunch"],["C","Capers",1,"jar"],["V","Lemons",1,""],["G","Jasmine rice",300,"g","s"],["P","Olive oil",0,""]]},
+ {n:"026",t:"Peri-Peri Chicken",x:"Charred corn and avocado crema",k:"rice",pr:"m",i:[["M","Chicken tenderloins",750,"g","Chicken"],["V","Red chillies",2,""],["P","Smoked paprika",2,"tsp"],["V","Garlic",4,"clove"],["V","Lemons",1,""],["P","Dried oregano",1,"tsp"],["V","Corn cobs",3,""],["V","Avocados",2,""],["D","Sour cream",250,"g"],["G","Jasmine rice",300,"g","s"]]}
+]];
+
+const AISLE={M:"Meat & fish",V:"Fruit & vegetables",D:"Dairy & eggs",G:"Rice, pasta & grains",C:"Cans, jars & stock",W:"Asian & world foods",N:"Nuts & dried fruit",F:"Frozen",P:"Pantry · check first"};
+const ORDER="MVDGFCWNP";
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DAYL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const CARB={rice:["300g cooked rice","150g cooked rice","Jasmine rice"],cous:["300g cooked couscous","150g cooked couscous","Couscous"],pearl:["300g cooked pearl couscous","150g cooked pearl couscous","Pearl couscous"],pasta:["100g dry pasta","50g dry pasta","Pasta"],soba:["100g dry soba","50g dry soba","Soba noodles"],pot:["~330g potatoes","~170g potatoes","Potatoes"],lent:["~160g lentils + 170g potatoes","~80g lentils + 80g potatoes","Lentils and potatoes"]};
+const COL={m:"#b9542c",f:"#e39a2a"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r10=x=>Math.round(x/10)*10;
+const wt=g=>g>=1000?(+(g/1000).toFixed(2))+"kg":Math.round(g)+"g";
+const vol=m=>m>=1000?(+(m/1000).toFixed(2))+"L":Math.round(m)+"ml";
+const plur=(n,u)=>n===1?u:(u==="bunch"?"bunches":u==="tin"?"tins":u+"s");
+function qty(q,u){if(!q)return"";if(u==="g")return wt(q);if(u==="ml")return vol(q);if(u==="clove")return q+" "+plur(q,"clove");if(u==="")return String(q);if(u==="tbsp"||u==="tsp")return q+" "+u;if(u==="pinch")return q+(q>1?" pinches":" pinch");return q+" "+plur(q,u)}
+function ingTxt(it){const[a,nm,q,u]=it;if(!q)return nm;if(nm==="Garlic")return q+" garlic cloves";const s=qty(q,u);return s+(u===""?" ":" ")+(u===""?nm.toLowerCase():nm.charAt(0).toLowerCase()+nm.slice(1))}
+
+
+/* Approximate NZD prices. [pack size in the item's unit, Pak'nSave, Woolworths]; "kg" = sold by weight, priced pro rata.
+   Meat, fish and rice: from paknsave.co.nz and woolworths.co.nz listings, 29 Nov 2026. Everything else: typical shelf prices. */
+const PR={
+"Chicken thigh fillets, skinless":["kg",19.99,24.00],"Chicken thighs, skin-on (boneless if available)":["kg",15.79,17.40],"Chicken breasts":["kg",13.99,15.50],"Chicken tenderloins":["kg",17.99,19.50],"Chicken thighs or drumsticks, bone-in":["kg",7.99,9.50],
+"Diced lamb leg":["kg",29.99,37.00],"Lamb mince":["kg",32.99,41.00],"Lamb loin chops (about 12)":["kg",28.99,34.00],"Lamb cutlets (about 12)":["kg",45.99,52.00],"Lamb rump":["kg",38.00,45.00],"Lamb backstrap":["kg",55.00,65.00],
+"Firm white fish fillets (tarakihi, snapper or hoki)":["kg",21.00,24.00],"Snapper fillets":["kg",42.00,48.00],"Salmon fillets, skin-on":["kg",48.99,59.99],"Raw prawns":["kg",16.99,22.00],
+"Anchovy fillets":[1,3.50,3.99],"Brown or French lentils":[1,1.80,2.20],"Capers":[1,3.50,3.99],"Chicken stock":[1000,2.50,2.99],"Chickpeas":[1,1.29,1.60],"Coconut cream":[1,1.89,2.30],"Coconut milk":[1,1.79,2.20],"Crushed tomatoes":[1,1.19,1.50],"Garlic aioli":[999,4.99,5.80],"Passata":[700,2.49,2.99],"Pitted green olives":[1,3.99,4.50],"Roasted red peppers":[1,4.49,5.20],"Sun-dried tomatoes in oil":[1,4.99,5.80],"Tomato paste":[999,1.29,1.60],"Vegetable stock":[1000,2.50,2.99],
+"Butter":[500,6.99,7.80],"Cream":[300,2.99,3.50],"Crème fraîche":[250,4.29,4.99],"Eggs":[6,5.29,6.20],"Feta":[200,4.99,5.80],"Greek yoghurt":[1000,6.49,7.50],"Parmesan":[250,7.99,9.50],"Ricotta":[250,3.99,4.80],"Sour cream":[250,2.79,3.30],"Tasty or Gruyère cheese":[250,5.49,6.50],
+"Frozen peas":[1000,2.99,3.50],"Frozen shelled edamame":[500,4.49,5.20],
+"Couscous":[500,2.49,2.99],"Fettuccine":[500,1.99,2.50],"Jasmine rice":[1000,2.49,3.19],"Panko breadcrumbs":[200,2.49,2.99],"Pappardelle":[500,3.49,4.20],"Pearl couscous":[500,3.49,3.99],"Soba noodles":[270,3.49,3.99],
+"Almonds":[200,4.99,5.80],"Dried apricots":[200,4.49,5.20],"Pine nuts":[70,4.99,5.80],
+"Agria potatoes":[2000,3.99,4.99],"Avocados":[1,1.99,2.50],"Baby potatoes":[1000,4.49,5.50],"Baby spinach":[300,4.99,5.50],"Basil":[1,2.99,3.50],"Bok choy":[1,1.49,1.99],"Broccoli":[1,2.49,2.99],"Brown onions":[1,0.40,0.50],"Carrots":[1,0.30,0.40],"Cherry tomatoes":[250,3.49,3.99],"Coriander":[1,2.49,2.99],"Corn cobs":[1,1.49,1.80],"Courgettes":[1,1.20,1.50],"Eggplants":[1,2.49,2.99],"Fennel bulbs":[1,3.49,3.99],"Flat-leaf parsley":[1,2.49,2.99],"Fresh ginger":["kg",14.99,17.99],"Fresh pineapple":[1,3.99,4.50],"Gai lan (Chinese broccoli)":[1,2.99,3.50],"Garlic":[10,0.99,1.30],"Green beans":["kg",9.99,11.99],"Green chillies":[1,0.50,0.60],"Red chillies":[1,0.50,0.60],"Lemons":[1,0.79,0.99],"Mint":[1,2.49,2.99],"Rosemary":[1,2.49,2.99],"Shallots":[1,0.60,0.75],"Spring onions":[1,1.99,2.49],"Telegraph cucumber":[1,1.99,2.49],"Thai basil":[1,2.99,3.50],"Tomatoes":[1,0.70,0.90],
+"Dark soy sauce":[999,3.49,3.99],"Fish sauce":[999,3.29,3.79],"Gochujang paste":[999,6.99,7.99],"Green curry paste":[999,3.99,4.50],"Kaffir lime leaves":[999,2.99,3.49],"Lemongrass paste":[999,3.99,4.50],"Mango chutney":[1,4.49,4.99],"Mirin":[999,4.49,4.99],"Ras el hanout":[999,3.99,4.79],"Rice vinegar":[999,3.49,3.99],"Rose harissa paste":[999,6.49,7.49],"Sesame oil":[999,4.49,4.99],"Sesame seeds":[999,2.49,2.99],"Shaoxing wine or dry sherry":[999,3.99,4.50],"Sichuan pepper":[999,4.49,4.99],"Sumac":[999,3.99,4.79],"Tahini":[999,5.99,6.99],"Tandoori paste":[999,4.49,4.99],"White miso paste":[999,5.99,6.99],"Za'atar":[999,3.99,4.79],
+"Brown sugar":[999,2.49,2.99],"Chilli flakes":[999,2.99,3.49],"Cracked black pepper":[999,3.49,3.99],"Cumin seeds":[999,2.99,3.49],"Dijon mustard":[999,3.49,3.99],"Dried oregano":[999,2.49,2.99],"Dried tarragon":[999,3.49,3.99],"Dry white wine":[750,9.99,11.99],"Ground allspice":[999,2.99,3.49],"Ground cinnamon":[999,2.49,2.99],"Ground coriander":[999,2.49,2.99],"Ground cumin":[999,2.49,2.99],"Ground turmeric":[999,2.49,2.99],"Honey":[999,7.99,8.99],"Mustard seeds":[999,2.99,3.49],"Olive oil":[999,9.99,11.99],"Red wine (or extra stock)":[750,9.99,11.99],"Red wine vinegar":[999,3.49,3.99],"Saffron":[999,6.99,7.99],"Smoked paprika":[999,2.99,3.49],"Soy sauce":[999,3.49,3.99],"White wine vinegar":[999,2.49,2.99]};
+function costOf(nm,q,s){const p=PR[nm];if(!p)return 0;const pr=p[s+1];if(p[0]==="kg")return q/1000*pr;return Math.max(1,Math.ceil((q||1)/p[0]))*pr}
+const money=x=>"$"+x.toFixed(2);
+const STORES=["Pak'nSave","Woolworths"];
+/* week maths: rotation starts Monday 30 Nov 2026 */
+const ANCHOR=Date.UTC(2026,10,30);
+const now=new Date();const todayUTC=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const ti=(now.getDay()+6)%7;
+const curMon=todayUTC-ti*864e5;
+const before=curMon<ANCHOR;
+const wIdx=mon=>{const k=Math.round((mon-ANCHOR)/(7*864e5));return((k%W.length)+W.length)%W.length};
+const curW=before?0:wIdx(curMon);
+const nextMon=before?ANCHOR:curMon+7*864e5;
+const fmtD=t=>new Date(t).toLocaleDateString("en-NZ",{day:"numeric",month:"short",timeZone:"UTC"});
+const weekOf=(mon)=>({mon,w:wIdx(mon),label:"Week of "+fmtD(mon)+" – "+fmtD(mon+6*864e5)});
+const THIS=before?weekOf(ANCHOR):weekOf(curMon),NEXT=weekOf(before?ANCHOR+7*864e5:nextMon);
+
+function portions(d){const m=d.i.find(x=>x[0]==="M");const tot=m[2];let p,q;
+ if(d.chops){p="4 chops";q="2 chops"}else{const lab=d.pr==="f"?(m[4]==="Prawns"?"prawns":m[4]==="Salmon"?"salmon":"fish"):m[4].toLowerCase();p=r10(tot/3)+"g "+lab;q=r10(tot/6)+"g "+lab}
+ if(d.egg){p+=" + 1 egg";q+=" + 1 egg"}
+ const c=CARB[d.k];return{p,q,c:c[0],e:c[1],side:c[2]}}
+
+/* shopping aggregation */
+function shopList(days){const g={};
+ days.forEach((d,di)=>d.i.forEach(([a,nm,q,u,x])=>{
+  const key=a==="M"?"M|"+x:a+"|"+nm+"|"+u;
+  const o=g[key]||(g[key]={a,nm:a==="M"?x:nm,u,q:0,days:[],parts:{},s:x==="s"||a==="M"});
+  o.q+=q;if(!o.days.includes(DAYS[di]))o.days.push(DAYS[di]);const pp=o.parts[nm]||(o.parts[nm]={q:0,d:[]});pp.q+=q;pp.d.push(DAYS[di])}));
+ const out={};Object.values(g).forEach(o=>{let line,note=o.days.join(", "),split="";
+  if(o.a==="M"){line=wt(o.q)+" total";note=Object.entries(o.parts).map(([k,v])=>wt(v.q)+" "+k.charAt(0).toLowerCase()+k.slice(1)+" ("+v.d.join(", ")+")").join(" + ");split="Him ~"+wt(r10(o.q*2/3))+" · Her ~"+wt(r10(o.q/3))}
+  else if(o.nm==="Garlic"){line=Math.ceil(o.q/10)+(Math.ceil(o.q/10)>1?" bulbs":" bulb");note+=" · "+o.q+" cloves"}
+  else if(o.a==="P"&&!o.q){line=""}
+  else{line=qty(o.q,o.u);if(["tbsp","tsp","pinch"].includes(o.u))line+=" needed";
+   if(o.s){const dry=o.a==="G"?" (dry)":"";if(o.u==="g")split="Him ~"+wt(r10(o.q*2/3))+" · Her ~"+wt(r10(o.q/3))+dry;else split="Him 2/3 · Her 1/3"}}
+  if(o.nm==="Eggs")split="Him "+Math.round(o.q/2)+" · Her "+Math.round(o.q/2);
+  const cost=[0,1].map(s=>Object.entries(o.parts).reduce((t,[k,v])=>t+costOf(k,v.q,s),0));
+  (out[o.a]=out[o.a]||[]).push({id:o.a+"|"+o.nm+"|"+o.u,nm:o.nm,line,note,split,cost,pantry:o.a==="P"})});
+ return ORDER.split("").filter(a=>out[a]).map(a=>[AISLE[a],out[a].sort((x,y)=>a==="M"?0:x.nm.localeCompare(y.nm))])}
+
+
+/* ---------- plans, locks, ticks (shared via db, else this phone) ---------- */
+const POOL={};W.flat().forEach(d=>POOL[d.n]=d);
+const grp=d=>{const m=d.i.find(x=>x[0]==="M")[4];return m==="Chicken"||m==="Lamb"?m:"Seafood"};
+const KEY=mon=>"w"+new Date(mon).toISOString().slice(0,10);
+let PL={},TK={},DB=null,RO=false,ADMIN=false,TW=true;
+try{PL=JSON.parse(localStorage.getItem("mp-plans")||"{}")||{};TK=JSON.parse(localStorage.getItem("mp-ticks")||"{}")||{}}catch(e){}
+const valid=p=>p&&Array.isArray(p.d)&&p.d.length===7&&p.d.every(n=>typeof n==="string"&&POOL[n]);
+const planOf=mon=>{const p=PL[KEY(mon)];return valid(p)?p.d.map(n=>POOL[n]):W[wIdx(mon)]};
+const isLocked=mon=>{const p=PL[KEY(mon)];return !!(p&&p.locked)};
+const changed=mon=>{const p=PL[KEY(mon)];return valid(p)&&p.d.join()!==W[wIdx(mon)].map(d=>d.n).join()};
+const Qw={};
+function put(path,data){const q=Qw[path]||(Qw[path]={busy:false,next:null});q.next=data;if(!q.busy)flush(path)}
+async function flush(path){const q=Qw[path];q.busy=true;while(q.next){const d=q.next;q.next=null;try{await DB.doc(path).set(d)}catch(e){if(e&&e.code==="invalid_argument"){if(path.startsWith("ticks/")){TW=false;const sn=$("#syncNote");if(sn)sn.textContent="Ticks are saved on this phone only."}else{RO=true;toast("You can view but not change this plan")}}else if(e&&e.code==="unavailable"){q.next=q.next||d;await new Promise(r=>setTimeout(r,800+Math.random()*800))}else{break}}}q.busy=false}
+function persistLocal(){try{localStorage.setItem("mp-plans",JSON.stringify(PL));localStorage.setItem("mp-ticks",JSON.stringify(TK))}catch(e){}}
+function setPlan(mon,ids,locked){const k=KEY(mon);PL[k]={d:ids.slice(),locked:!!locked};persistLocal();if(DB)put("plans/"+k,{d:ids.slice(),locked:!!locked,at:Date.now()});renderAll()}
+function setTicks(mon,t){const k=KEY(mon);TK[k]=Object.assign({},t);persistLocal();if(DB&&TW)put("ticks/"+k,{t:Object.assign({},t)})}
+
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+const plate=(col,big)=>{const R=big?56:40,cy=66;return `<svg viewBox="0 0 140 130" aria-hidden="true">
+ <ellipse cx="70" cy="${cy+R*.72}" rx="${R*1.02}" ry="${R*.2}" fill="rgba(0,0,0,.12)"/>
+ <circle cx="70" cy="${cy}" r="${R}" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/>
+ <circle cx="70" cy="${cy}" r="${R*.8}" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+ <path d="M70 ${cy} L${70-R*.72} ${cy-R*.22} A${R*.75} ${R*.75} 0 0 1 ${70+R*.2} ${cy-R*.72}Z" fill="#f4ead8" stroke="#e6d9c0"/>
+ <path d="M70 ${cy} L${70+R*.25} ${cy-R*.7} A${R*.75} ${R*.75} 0 0 1 ${70+R*.55} ${cy+R*.5}Z" fill="${col}"/>
+ <path d="M70 ${cy} L${70+R*.5} ${cy+R*.55} A${R*.75} ${R*.75} 0 0 1 ${70-R*.72} ${cy-R*.15}Z" fill="#5f9e4a" opacity=".9"/>
+</svg>`};
+
+/* ---------- sheets: dish picker, admin login ---------- */
+const ov=$("#ov"),sh=$("#sheet");
+const closeSheet=()=>{ov.classList.remove("on");sh.innerHTML=""};
+ov.addEventListener("click",e=>{if(e.target===ov)closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function openPicker(mon,di){
+ const days=planOf(mon),cur=days[di],used={};days.forEach((d,k)=>{if(k!==di)used[d.n]=DAYS[k]});
+ const groups=["Chicken","Lamb","Seafood"];
+ sh.innerHTML=`<button class="btn sm x" data-close>Close</button><h3>Change ${DAYL[di]}'s dinner</h3><p class="lbl" style="margin:0 0 10px">Now: ${esc(cur.t)}</p>
+ <button class="btn pri" data-rand style="width:100%">Surprise me (another ${grp(cur).toLowerCase()} dish)</button>`+
+ groups.map(g=>`<h2>${g}</h2>`+Object.values(POOL).filter(d=>grp(d)===g).map(d=>{const u=used[d.n];return `<button class="pick${d.n===cur.n?" cur":""}" data-pick="${d.n}"${u?" disabled":""}><span class="pn">${d.n}</span><span><b>${esc(d.t)}</b><small>${esc(d.x)} · ${esc(CARB[d.k][2])}${u?" · already on "+u:d.n===cur.n?" · current":""}</small></span></button>`}).join("")).join("");
+ ov.classList.add("on");
+ sh.onclick=e=>{if(e.target.closest("[data-close]"))return closeSheet();
+  if(e.target.closest("[data-rand]")){const opts=Object.values(POOL).filter(d=>grp(d)===grp(cur)&&d.n!==cur.n&&!used[d.n]);if(!opts.length)return toast("No other options left");return choose(opts[Math.floor(Math.random()*opts.length)].n)}
+  const b=e.target.closest("[data-pick]");if(b&&!b.disabled)choose(b.dataset.pick)};
+ function choose(n){const ids=days.map(d=>d.n);ids[di]=n;setPlan(mon,ids,false);closeSheet();toast(DAYS[di]+": "+POOL[n].t)}
+}
+function openAdmin(mon,label){if(!ADMIN)return;
+ sh.innerHTML=`<button class="btn sm x" data-close>Close</button><h3>Unlock this week?</h3><p class="lbl" style="margin:0 0 14px">${esc(label)} is locked in. Unlocking lets you change dinners again. Lock it with the padlock when you're done.</p><button class="btn pri" data-unlock style="width:100%">Unlock week</button>`;
+ ov.classList.add("on");
+ sh.onclick=e=>{if(e.target.closest("[data-close]"))return closeSheet();if(e.target.closest("[data-unlock]")){setPlan(mon,planOf(mon).map(d=>d.n),false);closeSheet();toast("Unlocked. Lock in again when you're done")}};
+}
+function shuffleWeek(mon){const days=planOf(mon),taken={},ids=[];days.forEach(d=>{const opts=Object.values(POOL).filter(x=>grp(x)===grp(d)&&!taken[x.n]&&x.n!==d.n);const pick=opts.length?opts[Math.floor(Math.random()*opts.length)]:d;taken[pick.n]=1;ids.push(pick.n)});setPlan(mon,ids,false);toast("New week shuffled")}
+
+function lockBar(WK,where){const L=isLocked(WK.mon);
+ if(L)return "";
+ if(!ADMIN)return `<div class="lockbar off"><span><b>Not final yet</b>Shelvin hasn't locked this week in, so the menu${where==="shop"?" and this list":""} may still change.</span></div>`;
+ return `<div class="lockbar off"><span><b>Not locked yet</b>${where==="shop"?"Change dishes in the Week tab. The list updates.":"Change any dinner, then lock in the week."}</span>${where==="shop"?`<button class="btn sm" data-go="week">Edit week</button>`:`<button class="btn sm pri" data-lock="${WK.mon}">Lock in week</button>`}</div>`}
+
+/* ---------- views ---------- */
+function today(){
+ const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon),m=days[di],P=portions(m),L=isLocked(mon);
+ const l=di===0?planOf(mon-7*864e5)[6]:days[di-1];
+ $("#v-today").innerHTML=(before?`<div class="start">Your rotation starts <b>Monday ${fmtD(ANCHOR)}</b>. Here's the first dinner. The Shop tab has this week's list.</div>`:"")+`<div class="hero"><span class="num">#${m.n}</span><h3>${esc(m.t)}</h3><div class="lbl">${esc(m.x)} · with ${esc(P.side.toLowerCase())}</div>
+ <div class="plates"><div class="plate">${plate(COL[m.pr],1)}<b>His plate</b><span>${esc(P.p)}<br>${esc(P.c)}</span></div>
+ <div class="plate">${plate(COL[m.pr],0)}<b>Her plate</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div></div>
+ <div class="row"><button class="btn pri" id="seeIng">Ingredients</button>${L||!ADMIN?"":`<button class="btn" data-change="${mon}|${di}">Change dinner</button>`}<button class="btn" data-go="shop">Shopping list</button></div>
+ <ul class="ing" id="ingT" hidden>${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul></div>`+
+ (before?"":`<div class="mini"><span class="d">Lunch</span><p><b>${esc(l.t)}</b><br><span class="lbl">Leftovers from ${DAYL[(di+6)%7]}'s dinner</span></p></div>`)+
+ `<h2>Pack tonight</h2><p style="margin:0">Cook it all, then split into 6 equal portions. Him: 2 for dinner, 2 for tomorrow's lunch. Her: 1 and 1. Box the lunches before seconds.</p>
+ <h2>Coming up</h2>${[1,2].map(k=>{const j=di+k,z=j>6?planOf(mon+7*864e5)[j-7]:days[j];return `<div class="mini" style="background:var(--card)"><span class="d">${DAYS[j%7]}</span><p><b>${esc(z.t)}</b><br><span class="lbl">${esc(CARB[z.k][2])}</span></p></div>`}).join("")}`;
+ $("#seeIng").onclick=e=>{const u=$("#ingT");u.hidden=!u.hidden;e.target.textContent=u.hidden?"Ingredients":"Hide ingredients"};
+}
+const seg=(which,v)=>`<div class="seg" role="tablist"><button data-seg="${which}" data-w="this" class="${v==="this"?"on":""}">This week</button><button data-seg="${which}" data-w="next" class="${v==="next"?"on":""}">Next week</button></div>`;
+let weekSel=(!before&&ti===6)?"next":"this";const openDays={};let TIPS=false;try{TIPS=localStorage.getItem("mp-tips")==="1"}catch(e){}
+function week(){const WK=weekSel==="this"?THIS:NEXT,days=planOf(WK.mon),L=isLocked(WK.mon),isThis=weekSel==="this"&&!before;
+ $("#v-week").innerHTML=seg("week",weekSel)+`<p class="wk">${WK.label}${changed(WK.mon)?" · your own picks":" · suggested menu "+(WK.w+1)+" of "+W.length}</p>`+lockBar(WK,"week")+
+ (L||!ADMIN?"":`<div class="acts"><button class="btn sm" data-shuffle="${WK.mon}">Shuffle whole week</button>${changed(WK.mon)?`<button class="btn sm" data-reset="${WK.mon}">Back to suggested</button>`:""}</div>`)+
+ days.map((m,k)=>{const P=portions(m),on=isThis&&k===ti,op=openDays[WK.mon+"|"+k]!==undefined?openDays[WK.mon+"|"+k]:on;return `<details data-od="${WK.mon}|${k}"${op?" open":""}><summary><span class="day${on?" today":""}">${DAYS[k]}</span><span><span class="nm">${esc(m.t)}</span><br><span class="sd">#${m.n} · ${esc(P.side)}</span></span><span class="ar">›</span></summary>
+ <div class="body"><div class="portions"><div><b>His plate</b>${esc(P.p)}<br>${esc(P.c)}</div><div><b>Her plate</b>${esc(P.q)}<br>${esc(P.e)}</div></div>
+ <ul class="ing">${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>${L||!ADMIN?"":`<button class="btn sm chg" data-change="${WK.mon}|${k}">Change this dinner</button>`}</div></details>`}).join("")+
+ `<p class="note">Quantities cover 4 meals: dinner plus next-day lunch for two. A new suggested menu arrives every Monday and repeats every ${W.length} weeks.</p>${ADMIN?`<p class="note">Signed in as admin. <button class="btn sm" data-signout style="margin-left:6px">Sign out</button></p>`:""}<details class="tipbox" id="tipbox"><summary><span>Lunchbox tips</span><span class="ar">›</span></summary><ul class="tips"><li>Fridge the lunches straight away and eat within 1-2 days.</li><li>Reheat fish and prawns gently, 60-90 seconds at medium.</li><li>Raw-yolk or avocado toppings: add fresh at lunch, or swap a jammy boiled egg for a raw yolk.</li><li>Keep creamy toppings (ricotta, yoghurt, crema) in a small pot and add after reheating.</li><li>Still hungry? Add more rice or veg, not more meat.</li></ul></details>`;
+ document.querySelectorAll("#v-week details[data-od]").forEach(d=>d.addEventListener("toggle",()=>{openDays[d.dataset.od]=d.open}));const tb=$("#tipbox");if(tb){tb.open=TIPS;tb.addEventListener("toggle",()=>{TIPS=tb.open;try{localStorage.setItem("mp-tips",TIPS?"1":"0")}catch(e){}})}
+}
+let SL=[],SW=null,STORE=0;try{STORE=+(localStorage.getItem("mp-store")||0)===1?1:0}catch(e){}
+function shop(){const WK=weekSel==="this"?THIS:NEXT,L=shopList(planOf(WK.mon)),done=TK[KEY(WK.mon)]||{};SL=L;SW=WK;
+ const tot=[0,1].map(s=>L.reduce((t,[g,items])=>t+items.filter(it=>!it.pantry).reduce((u,it)=>u+it.cost[s],0),0)),pan=[0,1].map(s=>L.reduce((t,[g,items])=>t+items.filter(it=>it.pantry).reduce((u,it)=>u+it.cost[s],0),0)),meat=[0,1].map(s=>(L.find(x=>x[0]===AISLE.M)||[0,[]])[1].reduce((u,it)=>u+it.cost[s],0));
+ let html=seg("shop",weekSel)+`<p class="wk">${WK.label}</p>`+`<div class="cost"><b>Estimated cost this week</b><div class="tt">${[0,1].map(s=>`<div class="${STORE===s?"on":""}"><button data-store="${s}" aria-pressed="${STORE===s}"><small>${STORES[s]}</small><span class="big">~${money(tot[s])}</span><small>meat & fish ${money(meat[s])}</small></button></div>`).join("")}</div><p>Pantry basics, if you have none in the cupboard: about +${money(pan[STORE])} at ${STORES[STORE]}. Meat, fish and rice prices are from the store websites on 29 Nov 2026; other items are typical prices. Specials and stores vary.</p></div>`+lockBar(WK,"shop")+`<div class="sum"><div><b>Him, per meal</b>250g meat or ~230g fish<br>100g dry rice, couscous or pasta</div><div><b>Her, per meal</b>125g meat or ~120g fish<br>50g dry rice, couscous or pasta</div></div><div class="prog"><div class="lbl" id="pc"></div><div class="bar"><i id="pb"></i></div></div>`;
+ L.forEach(([g,items],gi)=>{html+=`<div class="grp"><h2>${esc(g)}<small id="g${gi}"></small></h2>`+items.map(it=>{const on=!!done[it.id];
+  return `<label class="chk${on?" done":""}"><input type="checkbox" data-id="${esc(it.id)}"${on?" checked":""}><span class="it">${esc(it.nm)}${it.note?`<small>${esc(it.note)}</small>`:""}${it.split?`<span class="sp">${esc(it.split)}</span>`:""}</span><span class="q">${esc(it.line)}<span class="pr">~${money(it.cost[STORE])}</span><a class="find" href="${STORE?"https://www.woolworths.co.nz/shop/searchproducts?search=":"https://www.paknsave.co.nz/shop/search?q="}${encodeURIComponent(it.nm.replace(/\s*\(.*\)/,""))}" target="_blank" rel="noopener">Find ›</a></span></label>`}).join("")+`</div>`});
+ html+=`<div class="row"><button class="btn pri" id="copy">Copy what's left</button><button class="btn" id="reset">Untick all</button></div><p class="note" id="syncNote">${DB&&TW?"Ticks update live on every phone using this app.":"Ticks are saved on this phone only."}</p>`;
+ $("#v-shop").innerHTML=html;prog()}
+function prog(){const done=TK[KEY(SW.mon)]||{};let all=0,n=0;SL.forEach(([g,items],gi)=>{const a=items.length,b=items.filter(it=>done[it.id]).length;all+=a;n+=b;const el=$("#g"+gi);if(el)el.textContent=b+" of "+a});
+ $("#pc").textContent=n===all?"All done. Enjoy the week!":n+" of "+all+" items in the trolley";$("#pb").style.width=(all?n/all*100:0)+"%"}
+$("#v-shop").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;const k=KEY(SW.mon),t=Object.assign({},TK[k]||{});if(c.checked)t[c.dataset.id]=1;else delete t[c.dataset.id];c.closest(".chk").classList.toggle("done",c.checked);setTicks(SW.mon,t);prog()});
+$("#v-shop").addEventListener("click",async e=>{
+ if(e.target.closest("#reset")){setTicks(SW.mon,{});shop();toast("List reset")}
+ if(e.target.closest("#copy")){const done=TK[KEY(SW.mon)]||{};const txt=SW.label+"\n\n"+SL.map(([g,items])=>{const l=items.filter(it=>!done[it.id]).map(it=>"- "+it.nm+(it.line?" ("+it.line+")":"")+" ~"+money(it.cost[STORE]));return l.length?g+"\n"+l.join("\n"):""}).filter(Boolean).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);toast("Copied")}catch(err){toast("Copy not allowed here")}}});
+document.addEventListener("click",e=>{
+ const st=e.target.closest("[data-store]");if(st){STORE=+st.dataset.store;try{localStorage.setItem("mp-store",String(STORE))}catch(err){}shop();return}
+ if(e.target.closest(".find"))return;
+ const s=e.target.closest("[data-seg]");if(s){weekSel=s.dataset.w;week();shop();head();return}
+ const c=e.target.closest("[data-change]");if(c){if(!ADMIN)return;if(RO)return toast("You can view but not change this plan");const[mo,di]=c.dataset.change.split("|").map(Number);if(isLocked(mo))return toast("This week is locked");return openPicker(mo,di)}
+ const lk=e.target.closest("[data-lock]");if(lk){if(!ADMIN)return;const mo=+lk.dataset.lock;setPlan(mo,planOf(mo).map(d=>d.n),true);return toast("Week locked in")}
+ const ad=e.target.closest("[data-admin]");if(ad&&ADMIN){const mo=+ad.dataset.admin;return openAdmin(mo,mo===THIS.mon?THIS.label:NEXT.label)}
+ const sf=e.target.closest("[data-shuffle]");if(sf&&ADMIN)return shuffleWeek(+sf.dataset.shuffle);
+ const rs=e.target.closest("[data-reset]");if(rs&&ADMIN){const mo=+rs.dataset.reset;setPlan(mo,W[wIdx(mo)].map(d=>d.n),false);return toast("Back to the suggested menu")}
+ const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go}});
+const names={today:"Tonight",week:"The week",shop:"Shopping list"};let VIEW="today";
+const headWeek=()=>VIEW==="today"?(before?THIS:(curMon===THIS.mon?THIS:weekOf(curMon))):(weekSel==="this"?THIS:NEXT);
+function head(){const v=VIEW,m=planOf(before?ANCHOR:curMon)[before?0:ti];
+ const HW=headWeek(),L=isLocked(HW.mon),b=$("#lockBtn");b.hidden=!ADMIN&&!L;b.disabled=!ADMIN;b.className="lk"+(L?" on":"");b.innerHTML=L?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>';b.setAttribute("aria-label",!ADMIN?"Locked in":L?"Locked in. Tap to unlock":"Lock in this week");b.title=!ADMIN?"Locked in":L?"Locked in · tap to unlock":"Lock in this week";
+ $("#ttl").textContent=v==="today"?m.t:names[v];$("#date").textContent=v==="today"?(before?"Starts Monday "+fmtD(ANCHOR):now.toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long"})+" · dinner"):"2 people · dinner + next-day lunch"}
+function go(v){if(!names[v])v="today";VIEW=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.v===v));head();$("main").scrollTop=0}
+function renderAll(){today();week();shop();head()}
+renderAll();
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+$("#lockBtn").onclick=()=>{if(!ADMIN)return;const HW=headWeek();if(isLocked(HW.mon))return openAdmin(HW.mon,HW.label);if(RO)return toast("You can view but not change this plan");setPlan(HW.mon,planOf(HW.mon).map(d=>d.n),true);toast("Locked in: "+HW.label.replace("Week of ",""))};
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+
+/* ---------- Firebase: live data + admin sign-in (see firebase module below) ---------- */
+let FBX=null;
+function openLogin(){
+ if(!FBX)return toast("Not connected yet: fill in config.js");
+ sh.innerHTML=`<button class="btn sm x" data-close>Close</button><h3>Admin sign in</h3><p class="lbl" style="margin:0">Only the admin can change and lock the menu.</p>
+ <form id="af" autocomplete="on"><label class="field" for="adminEmail">Email<input id="adminEmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+ <label class="field" for="adminPass">Password<input id="adminPass" type="password" autocomplete="current-password"></label><div class="err" id="aerr"></div>
+ <button class="btn pri" type="submit" style="width:100%">Sign in</button></form>`;
+ ov.classList.add("on");setTimeout(()=>{const i=$("#adminEmail");if(i)i.focus()},50);
+ sh.onclick=e=>{if(e.target.closest("[data-close]"))closeSheet()};
+ $("#af").onsubmit=async e=>{e.preventDefault();$("#aerr").textContent="Signing in…";
+  try{await FBX.signIn($("#adminEmail").value.trim(),$("#adminPass").value);closeSheet();toast("Signed in")}
+  catch(err){$("#aerr").textContent="Wrong email or password.";$("#adminPass").value=""}};
+}
+function signOutAdmin(){if(FBX)FBX.signOut().then(()=>toast("Signed out")).catch(()=>{})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-signout]"))signOutAdmin()});
+window.addEventListener("hashchange",()=>{if(location.hash==="#admin"&&!ADMIN)openLogin()});
+function connect(F){
+ if(!F){const sn=$("#syncNote");if(sn)sn.textContent="Not connected yet: fill in config.js. Ticks are saved on this phone only.";return}
+ FBX=F;DB=F.db;let lastP="",lastT="";
+ const sameP=()=>JSON.stringify(PL),sameT=()=>JSON.stringify(TK);
+ DB.collection("plans").onSnapshot(s=>{const n={};s.docs.forEach(d=>{if(d.exists){const x=d.data();n[d.id]={d:Array.isArray(x.d)?x.d.slice():[],locked:!!x.locked}}});Object.keys(Qw).forEach(p=>{const q=Qw[p];if(p.startsWith("plans/")&&(q.busy||q.next)){const k=p.slice(6);if(PL[k])n[k]=PL[k]}});PL=n;persistLocal();const j=sameP();if(j!==lastP){lastP=j;today();week();shop();head()}},()=>{});
+ DB.collection("ticks").onSnapshot(s=>{if(!TW)return;const n={};s.docs.forEach(d=>{if(d.exists){const x=d.data();n[d.id]=Object.assign({},x.t||{})}});Object.keys(Qw).forEach(p=>{const q=Qw[p];if(p.startsWith("ticks/")&&(q.busy||q.next)){const k=p.slice(6);if(TK[k])n[k]=TK[k]}});TK=n;persistLocal();const j=sameT();if(j!==lastT){lastT=j;shop()}},()=>{});
+ const sn=$("#syncNote");if(sn&&TW)sn.textContent="Ticks update live on every phone using this app.";
+ F.onAuth(u=>{const was=ADMIN;ADMIN=!!(u&&u.email&&F.adminEmail&&u.email.toLowerCase()===String(F.adminEmail).toLowerCase());if(was!==ADMIN)renderAll();if(location.hash==="#admin"&&!ADMIN&&!u)openLogin()});
+}
+if(window.FB!==undefined)connect(window.FB);else window.addEventListener("fb-ready",e=>connect(e.detail),{once:true});
+}
+</script>
+</body>
+</html>
