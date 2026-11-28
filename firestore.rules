@@ -1,0 +1,40 @@
+rules_version = '2';
+// Paste this into Firebase > Firestore Database > Rules, change the email, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Change this to the admin's email (the same one as in config.js).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email.lower() == 'paste-admin-email-here';
+    }
+
+    function isWeekId(w) {
+      return w.matches('^w[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // The menu for each week: everyone can read it, only the admin can change or lock it.
+    match /plans/{week} {
+      allow read: if true;
+      allow write: if isAdmin() && isWeekId(week)
+        && request.resource.data.keys().hasOnly(['d', 'locked', 'at'])
+        && request.resource.data.d is list
+        && request.resource.data.d.size() == 7
+        && request.resource.data.locked is bool;
+    }
+
+    // Shopping list ticks: anyone using the app can tick and untick (no account needed).
+    match /ticks/{week} {
+      allow read: if true;
+      allow write: if isWeekId(week)
+        && request.resource.data.keys().hasOnly(['t'])
+        && request.resource.data.t is map
+        && request.resource.data.t.size() < 300;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
