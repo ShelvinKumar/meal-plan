@@ -13,7 +13,8 @@
    COLOUR white ground, chilli red band, turmeric accent, near-black ink; night is charcoal
    TYPE Archivo 800 titles + Archivo text
    LAYOUT phone: header band, content, bottom tab bar. Wide screens: the same app inside a phone frame */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120f);--ink:light-dark(#1b1512,#f6efe9);--soft:light-dark(#6f625a,#b9aca3);--line:light-dark(#ece4de,#33291f);--card:light-dark(#fff7f0,#221a15);--red:#e0452a;--red2:light-dark(#c23a22,#ff6a4d);--tur:#ffb81c;--tur2:light-dark(#fff1cc,#3a2c0c);--green:light-dark(#2f7d3c,#7fd08d);--desk:light-dark(#f1e6dc,#0c0907)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1b1512;--soft:#6f625a;--line:#ece4de;--card:#fff7f0;--red:#e0452a;--red2:#c23a22;--tur:#ffb81c;--tur2:#fff1cc;--green:#2f7d3c;--desk:#f1e6dc;--ok:#e5f4e4}
+@media(prefers-color-scheme:dark){:root{--bg:#17120f;--ink:#f6efe9;--soft:#b9aca3;--line:#33291f;--card:#221a15;--red2:#ff6a4d;--tur2:#3a2c0c;--green:#7fd08d;--desk:#0c0907;--ok:#163a1d}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -90,7 +91,7 @@ ul.ing li{margin:3px 0}
 .wk{font-size:13px;color:var(--soft);margin:-4px 0 10px}
 .start{background:var(--tur2);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
 .lockbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.35}
-.lockbar.on{background:light-dark(#e5f4e4,#163a1d)}.lockbar.off{background:var(--tur2)}
+.lockbar.on{background:var(--ok)}.lockbar.off{background:var(--tur2)}
 .lockbar b{display:block;font-size:15px}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -111,7 +112,7 @@ ul.ing li{margin:3px 0}
 .err{color:var(--red2);font-size:14px;min-height:20px;margin-top:8px}
 .cost{background:var(--ink);color:var(--bg);border-radius:16px;padding:14px;margin:0 0 12px}
 .cost .tt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
-.cost .tt div{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.cost .tt div{border-radius:12px;padding:8px 10px;background:rgba(128,128,128,.22);background:color-mix(in srgb,var(--bg) 12%,transparent)}
 .cost .tt div.on{background:var(--tur);color:#1b1512}
 .cost .tt button{all:unset;cursor:pointer;display:block}
 .cost .big{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
@@ -398,7 +399,7 @@ const STEPS={
 "026":{m:35,s:["Blitz the chillies, smoked paprika, garlic, lemon juice, oregano and oil into a peri-peri marinade. Coat the chicken.","Put the rice on to cook.","Grill or pan-fry the chicken 4-5 min a side until charred and cooked through.","Char the corn cobs in a hot pan or on the grill, then cut off the kernels.","Mash the avocado with sour cream, lime or lemon and salt for the crema (make lunch's fresh)."]}
 };
 
-const VID={"058":["M_GNznvIN1E","Gordon Ramsay"],"074":["LkdY2W8l5dc","Gordon Ramsay"],"021":["TWGKHesbgB4","Gordon Ramsay"],"051":["RdmKbmIhQrQ","Gordon Ramsay"],"026":["gmqikK5QNjc","Gordon Ramsay"],"063":["Mxu1UOrvdJQ","Gordon Ramsay"],"124":["EkP4e5w7yOE","Atul Kochhar"],"096":["oTB2SuBstws","Atul Kochhar"]};
+const VID={"058":["M_GNznvIN1E","Gordon Ramsay"],"074":["LkdY2W8l5dc","Gordon Ramsay"],"021":["TWGKHesbgB4","Gordon Ramsay"],"051":["RdmKbmIhQrQ","Gordon Ramsay"],"063":["Mxu1UOrvdJQ","Gordon Ramsay"],"124":["EkP4e5w7yOE","Atul Kochhar"],"096":["oTB2SuBstws","Atul Kochhar"]};
 function cookCard(label,date,d){const P=portions(d),S=STEPS[d.n]||{m:0,s:[]};
  return `<div class="cook"><div class="when"><b>${esc(label)}</b><span>${esc(date)}${S.m?" · about "+S.m+" min":""}</span></div><h3>${esc(d.t)}</h3><div class="lbl">${esc(d.x)} · with ${esc(P.side.toLowerCase())}</div>
  <h4>You'll need</h4><ul class="ing">${d.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>
@@ -455,6 +456,7 @@ renderAll();
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 $("#lockBtn").onclick=()=>{if(!ADMIN)return;const HW=headWeek();if(isLocked(HW.mon))return openAdmin(HW.mon,HW.label);if(RO)return toast("You can view but not change this plan");setPlan(HW.mon,planOf(HW.mon).map(d=>d.n),true);toast("Locked in: "+HW.label.replace("Week of ",""))};
 window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+const DAYKEY=now.toDateString();const fresh=()=>{if(new Date().toDateString()!==DAYKEY)location.reload()};document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});window.addEventListener("focus",fresh);window.addEventListener("pageshow",e=>{if(e.persisted)fresh()});setInterval(fresh,60000);
 go(location.hash.slice(1));
 
 /* ---------- Firebase: live data + admin sign-in (see firebase module below) ---------- */
