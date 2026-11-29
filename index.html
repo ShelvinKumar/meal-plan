@@ -352,7 +352,7 @@ function today(){
  const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon),m=days[di],P=portions(m),L=isLocked(mon);
  const l=di===0?planOf(mon-7*864e5)[6]:days[di-1];
  $("#v-today").innerHTML=`<div class="hero"><span class="num">#${m.n}</span><h3>${esc(m.t)}</h3><div class="lbl">${esc(m.x)} · with ${esc(P.side.toLowerCase())}</div>
- <div class="plates"><div class="plate"><b>Each serving</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div><div class="plate"><b>Calories</b><span><span class="kc">~${KCAL[m.n]} kcal</span><br>Per Serving</span></div></div>
+ <div class="plates"><div class="plate"><b>Each serving</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div><div class="plate"><b>Calories</b><span><span class="kc">~${KCAL[m.n]} kcal</span>Per Serving</span></div></div>
  <div class="row"><button class="btn pri" id="seeIng">Ingredients</button>${L||!ADMIN?"":`<button class="btn" data-change="${mon}|${di}">Change dinner</button>`}<button class="btn" data-go="shop">Shopping list</button></div>
  <ul class="ing" id="ingT" hidden>${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul></div>`+
  (before?"":`<div class="mini"><span class="d">Lunch</span><p><b>${esc(l.t)}</b><br><span class="lbl">Leftovers from ${DAYL[(di+6)%7]}'s dinner</span></p></div>`)+
