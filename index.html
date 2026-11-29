@@ -9,7 +9,7 @@
 <style>
 /* VOICE everyday kitchen tool, warm and quick to scan
    IDEA a meal-prep card stuck on the fridge, chilli and turmeric colours
-   PICTURE tonight's dish as a big card with his and her plates drawn to scale (2:1)
+   PICTURE tonight's dish as a big card with its serving size
    COLOUR white ground, chilli red band, turmeric accent, near-black ink; night is charcoal
    TYPE Archivo 800 titles + Archivo text
    LAYOUT phone: header band, content, bottom tab bar. Wide screens: the same app inside a phone frame */
@@ -286,12 +286,12 @@ function shopList(days){const g={};
   const o=g[key]||(g[key]={a,nm:a==="M"?x:nm,u,q:0,days:[],parts:{},s:x==="s"||a==="M"});
   o.q+=q;if(!o.days.includes(DAYS[di]))o.days.push(DAYS[di]);const pp=o.parts[nm]||(o.parts[nm]={q:0,d:[]});pp.q+=q;pp.d.push(DAYS[di])}));
  const out={};Object.values(g).forEach(o=>{let line,note=o.days.join(", "),split="";
-  if(o.a==="M"){line=wt(o.q)+" total";note=Object.entries(o.parts).map(([k,v])=>wt(v.q)+" "+k.charAt(0).toLowerCase()+k.slice(1)+" ("+v.d.join(", ")+")").join(" + ");split="Him ~"+wt(r10(o.q*2/3))+" · Her ~"+wt(r10(o.q/3))}
+  if(o.a==="M"){line=wt(o.q)+" total";note=Object.entries(o.parts).map(([k,v])=>wt(v.q)+" "+k.charAt(0).toLowerCase()+k.slice(1)+" ("+v.d.join(", ")+")").join(" + ");split=""}
   else if(o.nm==="Garlic"){line=Math.ceil(o.q/10)+(Math.ceil(o.q/10)>1?" bulbs":" bulb");note+=" · "+o.q+" cloves"}
   else if(o.a==="P"&&!o.q){line=""}
   else{line=qty(o.q,o.u);if(["tbsp","tsp","pinch"].includes(o.u))line+=" needed";
-   if(o.s){const dry=o.a==="G"?" (dry)":"";if(o.u==="g")split="Him ~"+wt(r10(o.q*2/3))+" · Her ~"+wt(r10(o.q/3))+dry;else split="Him 2/3 · Her 1/3"}}
-  if(o.nm==="Eggs")split="Him "+Math.round(o.q/2)+" · Her "+Math.round(o.q/2);
+   if(o.s){const dry=o.a==="G"?" (dry)":"";split=""}}
+  
   const cost=[0,1].map(s=>Object.entries(o.parts).reduce((t,[k,v])=>t+costOf(k,v.q,s),0));
   (out[o.a]=out[o.a]||[]).push({id:o.a+"|"+o.nm+"|"+o.u,nm:o.nm,line,note,split,cost,pantry:o.a==="P"})});
  return ORDER.split("").filter(a=>out[a]).map(a=>[AISLE[a],out[a].sort((x,y)=>a==="M"?0:x.nm.localeCompare(y.nm))])}
@@ -358,12 +358,11 @@ function today(){
  const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon),m=days[di],P=portions(m),L=isLocked(mon);
  const l=di===0?planOf(mon-7*864e5)[6]:days[di-1];
  $("#v-today").innerHTML=(before?`<div class="start">Your rotation starts <b>Monday ${fmtD(ANCHOR)}</b>. Here's the first dinner. The Shop tab has this week's list.</div>`:"")+`<div class="hero"><span class="num">#${m.n}</span><h3>${esc(m.t)}</h3><div class="lbl">${esc(m.x)} · with ${esc(P.side.toLowerCase())}</div>
- <div class="plates"><div class="plate"><b>His plate</b><span>${esc(P.p)}<br>${esc(P.c)}</span></div>
- <div class="plate"><b>Her plate</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div></div>
+ <div class="plates"><div class="plate"><b>Each serving</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div><div class="plate"><b>Makes</b><span>6 servings<br>half tonight, half for lunch</span></div></div>
  <div class="row"><button class="btn pri" id="seeIng">Ingredients</button>${L||!ADMIN?"":`<button class="btn" data-change="${mon}|${di}">Change dinner</button>`}<button class="btn" data-go="shop">Shopping list</button></div>
  <ul class="ing" id="ingT" hidden>${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul></div>`+
  (before?"":`<div class="mini"><span class="d">Lunch</span><p><b>${esc(l.t)}</b><br><span class="lbl">Leftovers from ${DAYL[(di+6)%7]}'s dinner</span></p></div>`)+
- `<h2>Pack tonight</h2><p style="margin:0">Cook it all, then split into 6 equal portions. Him: 2 for dinner, 2 for tomorrow's lunch. Her: 1 and 1. Box the lunches before seconds.</p>
+ `<h2>Pack tonight</h2><p style="margin:0">Cook it all, then split into 6 equal servings. Serve half for dinner and box the other half for tomorrow's lunch before anyone goes back for seconds.</p>
  <h2>Coming up</h2>${[1,2].map(k=>{const j=di+k,z=j>6?planOf(mon+7*864e5)[j-7]:days[j];return `<div class="mini" style="background:var(--card)"><span class="d">${DAYS[j%7]}</span><p><b>${esc(z.t)}</b><br><span class="lbl">${esc(CARB[z.k][2])}</span></p></div>`}).join("")}`;
  $("#seeIng").onclick=e=>{const u=$("#ingT");u.hidden=!u.hidden;e.target.textContent=u.hidden?"Ingredients":"Hide ingredients"};
 }
@@ -402,7 +401,7 @@ function cookCard(label,date,d){const P=portions(d),S=STEPS[d.n]||{m:0,s:[]};
  return `<div class="cook"><div class="when"><b>${esc(label)}</b><span>${esc(date)}${S.m?" · about "+S.m+" min":""}</span></div><h3>${esc(d.t)}</h3><div class="lbl">${esc(d.x)} · with ${esc(P.side.toLowerCase())}</div>
  <h4>You'll need</h4><ul class="ing">${d.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>
  <h4>Method</h4><ol>${S.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
- <div class="split"><b>When it's done:</b> split into 6 equal portions. Him: ${esc(P.p)} with ${esc(P.c)} for dinner, and the same boxed for lunch. Her: ${esc(P.q)} with ${esc(P.e)}, twice.</div></div>`}
+ <div class="split"><b>When it's done:</b> split into 6 equal servings of ${esc(P.q)} with ${esc(P.e)}. Serve half for dinner and box half for tomorrow's lunch.</div></div>`}
 function cook(){const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon);
  const tDate=before?new Date(ANCHOR):new Date(todayUTC),dt=t=>new Date(t).toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"});
  const tm=di===6?planOf(mon+7*864e5)[0]:days[di+1];
@@ -413,15 +412,15 @@ function week(){const WK=weekSel==="this"?THIS:NEXT,days=planOf(WK.mon),L=isLock
  $("#v-week").innerHTML=seg("week",weekSel)+`<p class="wk">${WK.label}${changed(WK.mon)?" · your own picks":" · suggested menu "+(WK.w+1)+" of "+W.length}</p>`+lockBar(WK,"week")+
  (L||!ADMIN?"":`<div class="acts"><button class="btn sm" data-shuffle="${WK.mon}">Shuffle whole week</button>${changed(WK.mon)?`<button class="btn sm" data-reset="${WK.mon}">Back to suggested</button>`:""}</div>`)+
  days.map((m,k)=>{const P=portions(m),on=isThis&&k===ti,op=openDays[WK.mon+"|"+k]!==undefined?openDays[WK.mon+"|"+k]:on;return `<details data-od="${WK.mon}|${k}"${op?" open":""}><summary><span class="day${on?" today":""}">${DAYS[k]}</span><span><span class="nm">${esc(m.t)}</span><br><span class="sd">#${m.n} · ${esc(P.side)}</span></span><span class="ar">›</span></summary>
- <div class="body"><div class="portions"><div><b>His plate</b>${esc(P.p)}<br>${esc(P.c)}</div><div><b>Her plate</b>${esc(P.q)}<br>${esc(P.e)}</div></div>
+ <div class="body"><div class="portions"><div><b>Each serving</b>${esc(P.q)}<br>${esc(P.e)}</div><div><b>Makes</b>6 servings<br>dinner + next-day lunch</div></div>
  <ul class="ing">${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>${L||!ADMIN?"":`<button class="btn sm chg" data-change="${WK.mon}|${k}">Change this dinner</button>`}</div></details>`}).join("")+
- `<p class="note">Quantities cover 4 meals: dinner plus next-day lunch for two. A new suggested menu arrives every Monday and repeats every ${W.length} weeks.</p>${ADMIN?`<p class="note">Signed in as admin. <button class="btn sm" data-signout style="margin-left:6px">Sign out</button></p>`:""}<details class="tipbox" id="tipbox"><summary><span>Lunchbox tips</span><span class="ar">›</span></summary><ul class="tips"><li>Fridge the lunches straight away and eat within 1-2 days.</li><li>Reheat fish and prawns gently, 60-90 seconds at medium.</li><li>Raw-yolk or avocado toppings: add fresh at lunch, or swap a jammy boiled egg for a raw yolk.</li><li>Keep creamy toppings (ricotta, yoghurt, crema) in a small pot and add after reheating.</li><li>Still hungry? Add more rice or veg, not more meat.</li></ul></details>`;
+ `<p class="note">Quantities cover dinner plus next-day lunch. A new suggested menu arrives every Monday and repeats every ${W.length} weeks.</p>${ADMIN?`<p class="note">Signed in as admin. <button class="btn sm" data-signout style="margin-left:6px">Sign out</button></p>`:""}<details class="tipbox" id="tipbox"><summary><span>Lunchbox tips</span><span class="ar">›</span></summary><ul class="tips"><li>Fridge the lunches straight away and eat within 1-2 days.</li><li>Reheat fish and prawns gently, 60-90 seconds at medium.</li><li>Raw-yolk or avocado toppings: add fresh at lunch, or swap a jammy boiled egg for a raw yolk.</li><li>Keep creamy toppings (ricotta, yoghurt, crema) in a small pot and add after reheating.</li><li>Still hungry? Add more rice or veg, not more meat.</li></ul></details>`;
  document.querySelectorAll("#v-week details[data-od]").forEach(d=>d.addEventListener("toggle",()=>{openDays[d.dataset.od]=d.open}));const tb=$("#tipbox");if(tb){tb.open=TIPS;tb.addEventListener("toggle",()=>{TIPS=tb.open;try{localStorage.setItem("mp-tips",TIPS?"1":"0")}catch(e){}})}
 }
 let SL=[],SW=null,STORE=0;try{STORE=+(localStorage.getItem("mp-store")||0)===1?1:0}catch(e){}
 function shop(){const WK=weekSel==="this"?THIS:NEXT,L=shopList(planOf(WK.mon)),done=TK[KEY(WK.mon)]||{};SL=L;SW=WK;
  const tot=[0,1].map(s=>L.reduce((t,[g,items])=>t+items.filter(it=>!it.pantry).reduce((u,it)=>u+it.cost[s],0),0)),pan=[0,1].map(s=>L.reduce((t,[g,items])=>t+items.filter(it=>it.pantry).reduce((u,it)=>u+it.cost[s],0),0)),meat=[0,1].map(s=>(L.find(x=>x[0]===AISLE.M)||[0,[]])[1].reduce((u,it)=>u+it.cost[s],0));
- let html=seg("shop",weekSel)+`<p class="wk">${WK.label}</p>`+`<div class="cost"><b>Estimated cost this week</b><div class="tt">${[0,1].map(s=>`<div class="${STORE===s?"on":""}"><button data-store="${s}" aria-pressed="${STORE===s}"><small>${STORES[s]}</small><span class="big">~${money(tot[s])}</span><small>meat & fish ${money(meat[s])}</small></button></div>`).join("")}</div><p>Pantry basics, if you have none in the cupboard: about +${money(pan[STORE])} at ${STORES[STORE]}. Meat, fish and rice prices are from the store websites on 29 Nov 2026; other items are typical prices. Specials and stores vary.</p></div>`+lockBar(WK,"shop")+`<div class="sum"><div><b>Him, per meal</b>250g meat or ~230g fish<br>100g dry rice, couscous or pasta</div><div><b>Her, per meal</b>125g meat or ~120g fish<br>50g dry rice, couscous or pasta</div></div><div class="prog"><div class="lbl" id="pc"></div><div class="bar"><i id="pb"></i></div></div>`;
+ let html=seg("shop",weekSel)+`<p class="wk">${WK.label}</p>`+`<div class="cost"><b>Estimated cost this week</b><div class="tt">${[0,1].map(s=>`<div class="${STORE===s?"on":""}"><button data-store="${s}" aria-pressed="${STORE===s}"><small>${STORES[s]}</small><span class="big">~${money(tot[s])}</span><small>meat & fish ${money(meat[s])}</small></button></div>`).join("")}</div><p>Pantry basics, if you have none in the cupboard: about +${money(pan[STORE])} at ${STORES[STORE]}. Meat, fish and rice prices are from the store websites on 29 Nov 2026; other items are typical prices. Specials and stores vary.</p></div>`+lockBar(WK,"shop")+`<div class="prog"><div class="lbl" id="pc"></div><div class="bar"><i id="pb"></i></div></div>`;
  L.forEach(([g,items],gi)=>{html+=`<div class="grp"><h2>${esc(g)}<small id="g${gi}"></small></h2>`+items.map(it=>{const on=!!done[it.id];
   return `<label class="chk${on?" done":""}"><input type="checkbox" data-id="${esc(it.id)}"${on?" checked":""}><span class="it">${esc(it.nm)}${it.note?`<small>${esc(it.note)}</small>`:""}${it.split?`<span class="sp">${esc(it.split)}</span>`:""}</span><span class="q">${esc(it.line)}<span class="pr">~${money(it.cost[STORE])}</span><a class="find" href="${STORE?"https://www.woolworths.co.nz/shop/searchproducts?search=":"https://www.paknsave.co.nz/shop/search?q="}${encodeURIComponent(it.nm.replace(/\s*\(.*\)/,""))}" target="_blank" rel="noopener">Find ›</a></span></label>`}).join("")+`</div>`});
  html+=`<div class="row"><button class="btn pri" id="copy">Copy what's left</button><button class="btn" id="reset">Untick all</button></div><p class="note" id="syncNote">${DB&&TW?"Ticks update live on every phone using this app.":"Ticks are saved on this phone only."}</p>`;
@@ -447,7 +446,7 @@ const names={today:"Tonight",week:"The week",cook:"Cooking",shop:"Shopping list"
 const headWeek=()=>VIEW==="today"?(before?THIS:(curMon===THIS.mon?THIS:weekOf(curMon))):(weekSel==="this"?THIS:NEXT);
 function head(){const v=VIEW,m=planOf(before?ANCHOR:curMon)[before?0:ti];
  const HW=headWeek(),L=isLocked(HW.mon),b=$("#lockBtn");b.hidden=!ADMIN&&!L;b.disabled=!ADMIN;b.className="lk"+(L?" on":"");b.innerHTML=L?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>';b.setAttribute("aria-label",!ADMIN?"Locked in":L?"Locked in. Tap to unlock":"Lock in this week");b.title=!ADMIN?"Locked in":L?"Locked in · tap to unlock":"Lock in this week";
- $("#ttl").textContent=v==="today"?m.t:names[v];$("#date").textContent=v==="today"?(before?"Starts Monday "+fmtD(ANCHOR):now.toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long"})+" · dinner"):"2 people · dinner + next-day lunch"}
+ $("#ttl").textContent=v==="today"?m.t:names[v];$("#date").textContent=v==="today"?(before?"Starts Monday "+fmtD(ANCHOR):now.toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"long"})+" · dinner"):"Dinner + next-day lunch"}
 function go(v){if(!names[v])v="today";VIEW=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.v===v));head();$("main").scrollTop=0}
 function renderAll(){today();week();cook();shop();head()}
 renderAll();
