@@ -156,6 +156,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px so
  .app::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#111;border-radius:20px;z-index:5}
  .top{padding-top:50px}
 }
+.vid{display:flex;align-items:center;gap:8px;margin-top:10px;padding:11px 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:600;font-size:14px;text-decoration:none;justify-content:center}.vid:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -358,11 +359,11 @@ function today(){
  const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon),m=days[di],P=portions(m),L=isLocked(mon);
  const l=di===0?planOf(mon-7*864e5)[6]:days[di-1];
  $("#v-today").innerHTML=(before?`<div class="start">Your rotation starts <b>Monday ${fmtD(ANCHOR)}</b>. Here's the first dinner. The Shop tab has this week's list.</div>`:"")+`<div class="hero"><span class="num">#${m.n}</span><h3>${esc(m.t)}</h3><div class="lbl">${esc(m.x)} · with ${esc(P.side.toLowerCase())}</div>
- <div class="plates"><div class="plate"><b>Each serving</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div><div class="plate"><b>Makes</b><span>6 servings<br>half tonight, half for lunch</span></div></div>
+ <div class="plates" style="grid-template-columns:1fr"><div class="plate"><b>Each serving</b><span>${esc(P.q)}<br>${esc(P.e)}</span></div></div>
  <div class="row"><button class="btn pri" id="seeIng">Ingredients</button>${L||!ADMIN?"":`<button class="btn" data-change="${mon}|${di}">Change dinner</button>`}<button class="btn" data-go="shop">Shopping list</button></div>
  <ul class="ing" id="ingT" hidden>${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul></div>`+
  (before?"":`<div class="mini"><span class="d">Lunch</span><p><b>${esc(l.t)}</b><br><span class="lbl">Leftovers from ${DAYL[(di+6)%7]}'s dinner</span></p></div>`)+
- `<h2>Pack tonight</h2><p style="margin:0">Cook it all, then split into 6 equal servings. Serve half for dinner and box the other half for tomorrow's lunch before anyone goes back for seconds.</p>
+ `<h2>Pack tonight</h2><p style="margin:0">Cook it all, then serve half for dinner and box the other half for tomorrow's lunch before anyone goes back for seconds.</p>
  <h2>Coming up</h2>${[1,2].map(k=>{const j=di+k,z=j>6?planOf(mon+7*864e5)[j-7]:days[j];return `<div class="mini" style="background:var(--card)"><span class="d">${DAYS[j%7]}</span><p><b>${esc(z.t)}</b><br><span class="lbl">${esc(CARB[z.k][2])}</span></p></div>`}).join("")}`;
  $("#seeIng").onclick=e=>{const u=$("#ingT");u.hidden=!u.hidden;e.target.textContent=u.hidden?"Ingredients":"Hide ingredients"};
 }
@@ -397,11 +398,12 @@ const STEPS={
 "026":{m:35,s:["Blitz the chillies, smoked paprika, garlic, lemon juice, oregano and oil into a peri-peri marinade. Coat the chicken.","Put the rice on to cook.","Grill or pan-fry the chicken 4-5 min a side until charred and cooked through.","Char the corn cobs in a hot pan or on the grill, then cut off the kernels.","Mash the avocado with sour cream, lime or lemon and salt for the crema (make lunch's fresh)."]}
 };
 
+const VID={"058":["M_GNznvIN1E","Gordon Ramsay"],"074":["LkdY2W8l5dc","Gordon Ramsay"],"021":["TWGKHesbgB4","Gordon Ramsay"],"051":["RdmKbmIhQrQ","Gordon Ramsay"],"026":["gmqikK5QNjc","Gordon Ramsay"],"063":["Mxu1UOrvdJQ","Gordon Ramsay"],"124":["EkP4e5w7yOE","Atul Kochhar"],"096":["oTB2SuBstws","Atul Kochhar"]};
 function cookCard(label,date,d){const P=portions(d),S=STEPS[d.n]||{m:0,s:[]};
  return `<div class="cook"><div class="when"><b>${esc(label)}</b><span>${esc(date)}${S.m?" · about "+S.m+" min":""}</span></div><h3>${esc(d.t)}</h3><div class="lbl">${esc(d.x)} · with ${esc(P.side.toLowerCase())}</div>
  <h4>You'll need</h4><ul class="ing">${d.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>
  <h4>Method</h4><ol>${S.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
- <div class="split"><b>When it's done:</b> split into 6 equal servings of ${esc(P.q)} with ${esc(P.e)}. Serve half for dinner and box half for tomorrow's lunch.</div></div>`}
+ <div class="split"><b>When it's done:</b> each serving is ${esc(P.q)} with ${esc(P.e)}. Serve half for dinner and box half for tomorrow's lunch.</div>${VID[d.n]?`<a class="vid" href="https://www.youtube.com/watch?v=${VID[d.n][0]}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch Michelin-starred chef ${VID[d.n][1]}</a>`:""}</div>`}
 function cook(){const mon=before?ANCHOR:curMon,di=before?0:ti,days=planOf(mon);
  const tDate=before?new Date(ANCHOR):new Date(todayUTC),dt=t=>new Date(t).toLocaleDateString("en-NZ",{weekday:"long",day:"numeric",month:"short",timeZone:"UTC"});
  const tm=di===6?planOf(mon+7*864e5)[0]:days[di+1];
@@ -412,7 +414,7 @@ function week(){const WK=weekSel==="this"?THIS:NEXT,days=planOf(WK.mon),L=isLock
  $("#v-week").innerHTML=seg("week",weekSel)+`<p class="wk">${WK.label}${changed(WK.mon)?" · your own picks":" · suggested menu "+(WK.w+1)+" of "+W.length}</p>`+lockBar(WK,"week")+
  (L||!ADMIN?"":`<div class="acts"><button class="btn sm" data-shuffle="${WK.mon}">Shuffle whole week</button>${changed(WK.mon)?`<button class="btn sm" data-reset="${WK.mon}">Back to suggested</button>`:""}</div>`)+
  days.map((m,k)=>{const P=portions(m),on=isThis&&k===ti,op=openDays[WK.mon+"|"+k]!==undefined?openDays[WK.mon+"|"+k]:on;return `<details data-od="${WK.mon}|${k}"${op?" open":""}><summary><span class="day${on?" today":""}">${DAYS[k]}</span><span><span class="nm">${esc(m.t)}</span><br><span class="sd">#${m.n} · ${esc(P.side)}</span></span><span class="ar">›</span></summary>
- <div class="body"><div class="portions"><div><b>Each serving</b>${esc(P.q)}<br>${esc(P.e)}</div><div><b>Makes</b>6 servings<br>dinner + next-day lunch</div></div>
+ <div class="body"><div class="portions" style="grid-template-columns:1fr"><div><b>Each serving</b>${esc(P.q)}<br>${esc(P.e)}</div></div>
  <ul class="ing">${m.i.map(x=>`<li>${esc(ingTxt(x))}</li>`).join("")}</ul>${L||!ADMIN?"":`<button class="btn sm chg" data-change="${WK.mon}|${k}">Change this dinner</button>`}</div></details>`}).join("")+
  `<p class="note">Quantities cover dinner plus next-day lunch. A new suggested menu arrives every Monday and repeats every ${W.length} weeks.</p>${ADMIN?`<p class="note">Signed in as admin. <button class="btn sm" data-signout style="margin-left:6px">Sign out</button></p>`:""}<details class="tipbox" id="tipbox"><summary><span>Lunchbox tips</span><span class="ar">›</span></summary><ul class="tips"><li>Fridge the lunches straight away and eat within 1-2 days.</li><li>Reheat fish and prawns gently, 60-90 seconds at medium.</li><li>Raw-yolk or avocado toppings: add fresh at lunch, or swap a jammy boiled egg for a raw yolk.</li><li>Keep creamy toppings (ricotta, yoghurt, crema) in a small pot and add after reheating.</li><li>Still hungry? Add more rice or veg, not more meat.</li></ul></details>`;
  document.querySelectorAll("#v-week details[data-od]").forEach(d=>d.addEventListener("toggle",()=>{openDays[d.dataset.od]=d.open}));const tb=$("#tipbox");if(tb){tb.open=TIPS;tb.addEventListener("toggle",()=>{TIPS=tb.open;try{localStorage.setItem("mp-tips",TIPS?"1":"0")}catch(e){}})}
